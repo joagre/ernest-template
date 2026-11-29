@@ -88,4 +88,4 @@ It does not let the rules live in two places: an application is a copy, and what
 
 ## 9. How it is used
 
-The repository is a GitHub template repository: *Use this template* makes the copy, and `README.md`'s last section says the six steps a copy takes. The last step removes `template/`, the template's own design note and log, and its own issue form. The template is tagged when the way of working changes, and the copy's first log entry names the tag.
+The repository is a GitHub template repository: *Use this template* makes the copy, and `README.md`'s last section says the six steps a copy takes. The last step removes `template/`, the template's own design note and log, and its own issue form. The template is tagged when the way of working changes, and the copy's first log entry names the tag. A copy takes the newest tag at its own release, over the tag its log last names, as `docs/release.md` says. A tag's message says what a copy changes in its own files.
