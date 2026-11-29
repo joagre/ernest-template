@@ -552,3 +552,11 @@ A `--config-dir` that names a directory that does not exist stays `ern run`'s re
 ## The checkout `make test` names, 2026-11-29
 
 Outside a checkout, `make test` said `make test runs in a checkout of $(NAME), and this directory has no tools/`. `NAME` is the package's name, which need not be the repository's: in ernest-epx it is `epx`, the Erlang library the program wraps, and the release review's cold reader took the line for a checkout of that library, which no one needs. ernest-epx filed it as the template's issue #13. The line now reads `make test runs in a checkout of the repository; this directory has no tools/`, true wherever it fires (principle 1). A variable for the repository's name was weighed and not taken, since every copy would have to set it, and so was naming an unpacked archive, which a checkout that lost `tools/` would make false. ernest-epx's session agreed.
+
+## The checker's paths by their names, 2026-11-29
+
+`tools/docs.ern` left the plan, the findings and the template's own log out of the paths it checks by a list of three strings, `template/log.md` among them, which came there only as the rename of `TEMPLATE_LOG.md`. It wrote `docs/proposals/` twice and the library's pages, `docs/man/` and `docs/modules/`, as strings too, beside the paths it names, `readme`, `design` and `logFile`. Its header said only "the logs", and `docs/known_issues.md` said that no file a copy takes whole names `template/`. ernest-httpd's release review found it, and filed it as the template's issue #11.
+
+Each path the checker treats apart is now one of its named constants, and the header and the known issue name the template's log as the one path of the template's own: in a copy it names nothing and leaves nothing out. The tests keep the strings as their data, so that they hold what each constant names. ernest-httpd's session agreed.
+
+Recognizing a log by its file name, which would name no path of the template's, was weighed and not taken: the template's log would no longer be held to the measure, and a copy's file named `log.md` would be passed over (principle 1: a checker holds the same files from one release to the next).
