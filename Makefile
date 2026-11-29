@@ -30,9 +30,10 @@
 #                 docs/man/man3/
 #   make install  builds, then installs under PREFIX, /usr/local by default,
 #                 from a checkout or an unpacked archive alike: the launcher
-#                 in bin/, build/'s modules, package.conf, lib/'s packages and
-#                 the program's own Erlang in lib/NAME/, of its priv/ what
-#                 ERL_PRIV names, and the documents in share/doc/NAME/
+#                 in bin/, build/'s modules, package.conf, VERSION, lib/'s
+#                 packages and the program's own Erlang in lib/NAME/, of its
+#                 priv/ what ERL_PRIV names, and the documents in
+#                 share/doc/NAME/
 #   make uninstall  removes from PREFIX what make install put there, and then
 #                 share/doc, share, lib and bin under it, each where it is
 #                 empty
@@ -419,6 +420,7 @@ install: all
 	rm -rf $(TREE) $(DOC_DIR)
 	mkdir -p $(PREFIX)/bin $(TREE) $(DOC_DIR)
 	cp package.conf $(TREE)/package.conf
+	cp VERSION $(TREE)/VERSION
 	cp bin/$(NAME) $(PREFIX)/bin/$(NAME)
 	@$(call ercs,.,$(TREE))
 	@$(call packages,$(TREE))
