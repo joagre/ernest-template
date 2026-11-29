@@ -150,7 +150,7 @@ build: lib
 # examples wrote.
 test: all
 	@test -d tools || \
-	    { echo "make test runs in a checkout of $(NAME), and this directory has no tools/"; exit 1; }
+	    { echo "make test runs in a checkout of the repository; this directory has no tools/"; exit 1; }
 	$(strip $(ERN) format --check src tools $(wildcard test) $(if $(EXAMPLES),examples))
 	$(strip $(ERN) test $(RUN_LIBS) build)
 	$(ERN) build --source-root tools --build-root tools/build tools

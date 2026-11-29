@@ -548,3 +548,7 @@ A `--config-dir` that names a directory that does not exist stays `ern run`'s re
 ## C47 carried as an issue, 2026-11-29
 
 `docs/language_feedback.md`'s line C47, that `Markdown.parse` gives no block its line, was carried to Ernest by message before `CLAUDE.md` had a line carried as an issue, and Ernest's plan held it as its feedback 320, undecided. It is now joagre/ernest#20, by Ernest's Feedback form, which holds the line whole with the prompt that shows it, and the line shrinks to a pointer, as *The work* says (principle 3: the ask stands where Ernest's tracker shows it). `docs/known_issues.md`'s line on how the checker reads Markdown names the issue where it named the feedback, and a copy, which keeps that line, takes the change by the tag's message.
+
+## The checkout `make test` names, 2026-11-29
+
+Outside a checkout, `make test` said `make test runs in a checkout of $(NAME), and this directory has no tools/`. `NAME` is the package's name, which need not be the repository's: in ernest-epx it is `epx`, the Erlang library the program wraps, and the release review's cold reader took the line for a checkout of that library, which no one needs. ernest-epx filed it as the template's issue #13. The line now reads `make test runs in a checkout of the repository; this directory has no tools/`, true wherever it fires (principle 1). A variable for the repository's name was weighed and not taken, since every copy would have to set it, and so was naming an unpacked archive, which a checkout that lost `tools/` would make false. ernest-epx's session agreed.
