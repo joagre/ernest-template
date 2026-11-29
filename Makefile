@@ -73,8 +73,12 @@ PREFIX     ?= /usr/local
 # package package.conf names, under lib/, for every job started here (report
 # §11.9). The program's own Erlang applications stand under erl/, each with
 # its ebin and the priv the host finds beside it, which ern test and ern run
-# take through --libs-dir erl; ern build and ern doc read no application.
-RUN_LIBS      = $(if $(ERL_DEPS),--libs-dir erl)
+# take through --libs-dir erl where erl/ stands. Where the program's own
+# Erlang stands in ebin/ at the top instead, as an unpacked archive has it,
+# they take it through --load-path ebin, as the launcher does. ern build and
+# ern doc read no application.
+RUN_LIBS      = $(strip $(if $(wildcard erl/.),--libs-dir erl) \
+                    $(if $(wildcard ebin/.),--load-path ebin))
 # The programs of examples/; what else stands under it is data, not built.
 EXAMPLES      = $(wildcard examples/*.ern)
 VERSION       = $(shell cat VERSION)
