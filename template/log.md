@@ -560,3 +560,11 @@ Outside a checkout, `make test` said `make test runs in a checkout of $(NAME), a
 Each path the checker treats apart is now one of its named constants, and the header and the known issue name the template's log as the one path of the template's own: in a copy it names nothing and leaves nothing out. The tests keep the strings as their data, so that they hold what each constant names. ernest-httpd's session agreed.
 
 Recognizing a log by its file name, which would name no path of the template's, was weighed and not taken: the template's log would no longer be held to the measure, and a copy's file named `log.md` would be passed over (principle 1: a checker holds the same files from one release to the next).
+
+## A release's note checked until it is released, 2026-11-30
+
+`tools/docs.ern` held every backticked path of `CHANGES.md` to the tree, so a release's note that named a file a later commit removed failed `make test`, as ernest-httpd's notes for 0.1.0 and 0.2.0 did when its deployment moved to Ernest's repository. It filed the template's issue #15. A note names the files of its release, so a released note is history. But the note being written is read by no reader, since `docs/release.md` writes it after the readers, so the checker stays its one check before the tag.
+
+So the checker reads the paths of the first section alone, and only while its heading's version is not `VERSION`'s: once `VERSION` names it, it is released and passed over like the older ones (principle 1). The rule holds only where `make test` runs between the note and `VERSION`, so the note is committed, `make test` passing, before step 7 sets `VERSION`. ernest-httpd's 0.2.0 had committed the two together.
+
+A copy's first note matched the template's `VERSION`, `0.1.0`, from the start, so the template's `VERSION` is `0.0.0`, which a copy keeps until its first release sets it. Leaving `CHANGES.md` out of the paths altogether was weighed and not taken, since the note being written would reach users unchecked. ernest-httpd's session agreed, and found the step the rule needed.
