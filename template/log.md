@@ -592,3 +592,7 @@ A hole does not build on 0.12.0, so `package.conf`'s `ernest` rises to 0.13.0 an
 ## The interpolation rule carried to Ernest, 2026-12-01
 
 The rewrite for issue #19 (*Strings written as interpolations*) left `placeOf(...) <> "..."` where a message holds no name and bound `place` before an interpolation where it holds one, so one place-then-message stands in `tools/docs.ern` in two forms, chosen by the style rule's trigger rather than by the message (principle 2). It is a line of `docs/language_feedback.md`, carried to Ernest as joagre/ernest#35 by its Feedback form, which holds the line whole with a program that shows both forms, and the line shrinks to a pointer. The rewrite's two other costs were weighed and not carried: an expression that grows into a block to bind a call follows from a hole holding a name alone, which the report decides, and a test's text read denser is taste.
+
+## The interpolation rule stands, 2026-12-01
+
+Ernest closed joagre/ernest#35 not taken, as it closed ernest-epx's #34, the same finding: each line is spelled by what it joins, a name or a field in a hole and a call alone joined by `<>` (Ernest's log, *Never a Mixed Line* and *A Call Alone Joined to a Literal Stays a Chain*). Binding every call joined to a literal would add a `let` held only for a hole at 6 more lines of `tools/docs.ern`, the cost the rewrite weighed and did not carry (*The interpolation rule carried to Ernest*). The template agrees, since the rule is itself one way to a line (principle 2), and the line leaves `docs/language_feedback.md`.
