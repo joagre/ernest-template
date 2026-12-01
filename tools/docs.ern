@@ -241,9 +241,7 @@ let ms : Int = 5000
 let shownBytes : Int = 60
 
 let notice : String =
-    "paragraphs past "
-        <> Int.toString(measure)
-        <> " words, which no reader takes in whole; split each at its turn:"
+    "paragraphs past \{measure} words, which no reader takes in whole; split each at its turn:"
 
 let nothingTracked : String = "docs: git tracks no file here; git add the repository's files first"
 
@@ -309,7 +307,7 @@ fn heldOf(names : List(String)) : Held = {
     let tops =
         List.filterMap(names,
                        fn(name) =
-                           Optional.map(String.splitOnce(name, "/"), fn(#(top, _)) = top <> "/"));
+                           Optional.map(String.splitOnce(name, "/"), fn(#(top, _)) = "\{top}/"));
     let logs = if List.any(names, isLog) then [logFile, logIndex] else [];
     Held(tops = List.unique(tops <> copyTops),
          paths = Set.fromList(names <> List.flatMap(names, holdersOf) <> logs))
@@ -332,7 +330,8 @@ fn readBytes(file : String) : Bytes =
         Right(bytes) ->
             bytes
       | Left(error) -> {
-            Io.printlnError("docs: cannot read " <> file <> ": " <> Io.show(error));
+            let reason = Io.show(error);
+            Io.printlnError("docs: cannot read \{file}: \{reason}");
             Os.exit(1)
         }
     }
@@ -352,7 +351,7 @@ fn textOf(file : String, bytes : Bytes) : String =
 // The bytes as text, or the line for standard error, which names what they
 // were read from, where they are not UTF-8.
 fn decoded(source : String, bytes : Bytes) : Either(String, String) =
-    Either.fromOptional(String.fromUtf8(bytes), "docs: " <> source <> ": not UTF-8")
+    Either.fromOptional(String.fromUtf8(bytes), "docs: \{source}: not UTF-8")
 
 //
 // The paths
@@ -433,13 +432,15 @@ fn unheldOf(file : String, paths : List(#(Int, String)), held : Held) : List(Str
                    fn(#(lineNumber, path)) =
                        if Set.contains(held.paths, path) then
                            None
-                       else
-                           Some(placeOf(file, lineNumber) <> "`" <> path <> "` names nothing"))
+                       else {
+                           let place = placeOf(file, lineNumber);
+                           Some("\{place}`\{path}` names nothing")
+                       })
 
 // The place a finding's line on standard error begins with: the file, the
 // line's number, from 1, and ": ".
 fn placeOf(file : String, lineNumber : Int) : String =
-    file <> ":" <> Int.toString(lineNumber) <> ": "
+    "\{file}:\{lineNumber}: "
 
 // The code spans of the text outside fenced code whose text begins with one
 // of the tops, each with the number of the line it opens on; a wildcard or a
@@ -718,11 +719,10 @@ fn beginning(line : String) : String = {
     text
 }
 
-fn shown(paragraph : Paragraph) : String =
-    placeOf(paragraph.file, paragraph.lineNumber)
-        <> Int.toString(paragraph.count)
-        <> " words  "
-        <> paragraph.beginning
+fn shown(paragraph : Paragraph) : String = {
+    let place = placeOf(paragraph.file, paragraph.lineNumber);
+    "\{place}\{paragraph.count} words  \{paragraph.beginning}"
+}
 
 //
 // The commands
@@ -760,7 +760,7 @@ fn commandStep(place : String, reading : CommandReading, line : String) : Comman
             reading
       | None when reading.runsOn || isCommand(trimmed) -> {
             let found = if isBare(trimmed) then
-                (place <> "a description beside a command does not begin with `#`") :: reading.found
+                "\{place}a description beside a command does not begin with `#`" :: reading.found
             else
                 reading.found;
             CommandReading(..reading, under = true, runsOn = String.endsWith(trimmed, "\\"), =found)
@@ -769,7 +769,7 @@ fn commandStep(place : String, reading : CommandReading, line : String) : Comman
             let found = if String.startsWith(trimmed, "#") then
                 reading.found
             else
-                (place <> "a line under a command does not begin with `#`") :: reading.found;
+                "\{place}a line under a command does not begin with `#`" :: reading.found;
             CommandReading(..reading, =found)
         }
       | None ->
@@ -929,18 +929,16 @@ fn unknownIn(module : String, lines : List(String), sections : List(Int)) : List
     List.map(unknown, fn(citation) = shownUnknown(module, citation))
 }
 
-fn shownUnknown(module : String, citation : Citation) : String =
-    placeOf(module, citation.lineNumber)
-        <> "design §"
-        <> Int.toString(citation.section)
-        <> " is no section of "
-        <> design
+fn shownUnknown(module : String, citation : Citation) : String = {
+    let place = placeOf(module, citation.lineNumber);
+    "\{place}design §\{citation.section} is no section of \{design}"
+}
 
 fn untested(section : Int, tested : List(Int)) : Optional(String) =
     if List.contains(tested, section) then
         None
     else
-        Some(design <> ": §" <> Int.toString(section) <> " has no test naming it")
+        Some("\{design}: §\{section} has no test naming it")
 
 // The sections the module's tests cite: the citations of each test's
 // comment, the lines of "//" directly above it, a doc block's "///" not
@@ -1079,7 +1077,8 @@ fn naming(file : String,
           kindAt : (List(#(String, String))) -> Optional(String)) : List(String) =
     List.flatMap(lines, fn(#(index, line)) = {
         let words = List.map(String.words(line), fn(word) = #(word, bare(word)));
-        let place = placeOf(file, index + 1) <> namer <> " names ";
+        let place = placeOf(file, index + 1);
+        let place = "\{place}\{namer} names ";
         List.map(List.unique(List.filterMap(tailsOf(words), kindAt)), fn(kind) = place <> kind)
     })
 
@@ -1182,7 +1181,7 @@ fn isFindingWord(word : String) : Bool =
 // directory, the punctuation around it and a trailing "'s" aside.
 fn namesFile(raw : String, file : String) : Bool = {
     let name = nameOf(raw);
-    name == file || String.endsWith(name, "/" <> file)
+    name == file || String.endsWith(name, "/\{file}")
 }
 
 // The name a word as written gives, the punctuation around it and a trailing
@@ -1311,9 +1310,8 @@ fn oversized(file : String, count : Int) : Optional(String) =
     if count <= logCeiling then
         None
     else {
-        let past =
-            file <> ": " <> Int.toString(count) <> " bytes, past " <> Int.toString(logCeiling);
-        Some(if file == logFile then past <> ": split the log by day under docs/log/" else past)
+        let past = "\{file}: \{count} bytes, past \{logCeiling}";
+        Some(if file == logFile then "\{past}: split the log by day under docs/log/" else past)
     }
 
 // The line for standard error where git tracks the log in both forms.
@@ -1353,7 +1351,7 @@ fn splitIn(under : List(String), texts : List(#(String, String))) : List(String)
             <> List.flatMap(days, undated)
             <> match index {
                 Some(lines) -> indexFaults(lines, days)
-              | None -> [logIndex <> ": no ## Index"]
+              | None -> ["\{logIndex}: no ## Index"]
             }
     }
 
@@ -1361,21 +1359,20 @@ fn misnamed(file : String) : Optional(String) =
     if file == logIndex || Optional.isSome(dayOf(file)) then
         None
     else
-        Some(file <> ": a day's file is named YYYY-MM-DD.md")
+        Some("\{file}: a day's file is named YYYY-MM-DD.md")
 
 // Each entry of the day's file whose first line that is not blank opens with
 // no "*" and its day, then "." or ",", as a line for standard error.
 fn undated(day : DayFile) : List(String) =
     List.filterMap(day.entries,
                    fn(entry) =
-                       if String.startsWith(entry.opening, "*" <> day.day <> ".")
-                           || String.startsWith(entry.opening, "*" <> day.day <> ",") then
+                       if String.startsWith(entry.opening, "*\{day.day}.")
+                           || String.startsWith(entry.opening, "*\{day.day},") then
                            None
-                       else
-                           Some(placeOf(day.file, entry.lineNumber)
-                                    <> "the entry opens with no *"
-                                    <> day.day
-                                    <> ".*"))
+                       else {
+                           let place = placeOf(day.file, entry.lineNumber);
+                           Some("\{place}the entry opens with no *\{day.day}.*")
+                       })
 
 // The entries of a day's file: each heading "## " outside fenced code, with
 // its anchor among the file's headings and the first line after it that is
@@ -1435,7 +1432,7 @@ fn anchorAmong(taken : Map(String, Int), slug : String) : #(Map(String, Int), St
 fn numbered(taken : Map(String, Int), slug : String) : #(Map(String, Int), String) = {
     let count = Optional.withDefault(Map.get(taken, slug), 0) + 1;
     let counted = Map.put(taken, slug, count);
-    let anchor = slug <> "-" <> Int.toString(count);
+    let anchor = "\{slug}-\{count}";
     if Map.contains(counted, anchor) then
         numbered(counted, slug)
     else
@@ -1521,7 +1518,7 @@ fn linksOf(text : String) : Optional(List(Link)) = {
 // Whether the link names the entry of the day's file: its title the entry's
 // heading's text, its file the day's and its anchor the entry's.
 fn linksTo(link : Link, day : DayFile, entry : Entry) : Bool =
-    link.file == day.day <> ".md" && link.title == entry.title && link.anchor == entry.anchor
+    link.file == "\{day.day}.md" && link.title == entry.title && link.anchor == entry.anchor
 
 // Each entry of the day's file that no link on its day's line names, as a
 // line for standard error.
@@ -1533,13 +1530,10 @@ fn unindexed(day : DayFile, indexLines : List(IndexLine)) : List(String) = {
                    fn(entry) =
                        if List.any(links, fn(link) = linksTo(link, day, entry)) then
                            None
-                       else
-                           Some(placeOf(day.file, entry.lineNumber)
-                                    <> "*"
-                                    <> entry.title
-                                    <> "* is not in the index on "
-                                    <> day.day
-                                    <> "'s line"))
+                       else {
+                           let place = placeOf(day.file, entry.lineNumber);
+                           Some("\{place}*\{entry.title}* is not in the index on \{day.day}'s line")
+                       })
 }
 
 // Each link of the index line that names no entry of its day's file, and
@@ -1552,22 +1546,16 @@ fn linkFaults(indexLine : IndexLine, days : List(DayFile)) : List(String) = {
                      fn(day) =
                          day.day == indexLine.day
                              && List.any(day.entries, fn(entry) = linksTo(link, day, entry)));
-    let shown =
-        fn(link : Link) =
-            placeOf(logIndex, indexLine.lineNumber)
-                <> "["
-                <> link.title
-                <> "]("
-                <> link.file
-                <> "#"
-                <> link.anchor
-                <> ")";
+    let shown = fn(link : Link, what : String) = {
+        let place = placeOf(logIndex, indexLine.lineNumber);
+        "\{place}[\{link.title}](\{link.file}#\{link.anchor}) \{what}"
+    };
     List.filterMap(List.indexed(indexLine.links),
                    fn(#(index, link)) =
                        if !named(link) then
-                           Some(shown(link) <> " names no entry of " <> indexLine.day <> ".md")
+                           Some(shown(link, "names no entry of \{indexLine.day}.md"))
                        else if List.contains(List.take(indexLine.links, index), link) then
-                           Some(shown(link) <> " stands twice on " <> indexLine.day <> "'s line")
+                           Some(shown(link, "stands twice on \{indexLine.day}'s line"))
                        else
                            None)
 }
@@ -1602,8 +1590,8 @@ let pastMeasure : String = String.trim(String.repeat("word ", 151))
 
 // A paragraph past the measure is listed at its line; one at the measure is not.
 let listsThePastMeasure = Test.Case(name = "lists a paragraph past the measure", run = fn() = {
-    let text =
-        "# Title\n\nshort\n\n" <> pastMeasure <> "\n\n" <> String.trim(String.repeat("w ", 150));
+    let atMeasure = String.trim(String.repeat("w ", 150));
+    let text = "# Title\n\nshort\n\n\{pastMeasure}\n\n\{atMeasure}";
     Test.equal(List.map(paragraphsOf("f.md", text),
                         fn(paragraph) = #(paragraph.lineNumber, paragraph.count)),
                [#(5, 151)])
@@ -1615,27 +1603,11 @@ let listsThePastMeasure = Test.Case(name = "lists a paragraph past the measure",
 let leavesUnmeasured =
     Test.Case(name = "leaves a heading, a table, a tag and a fence unmeasured", run = fn() = {
         let text =
-            "# "
-                <> pastMeasure
-                <> "\n\n| "
-                <> pastMeasure
-                <> "\n\n<"
-                <> pastMeasure
-                <> "\n\n```\n"
-                <> pastMeasure
-                <> "\n```\n\n- item\n# "
-                <> pastMeasure
-                <> "\n\n- item\n| "
-                <> pastMeasure
-                <> "\n\n- item\n<"
-                <> pastMeasure
-                <> "\n\n- item\n\n  # "
-                <> pastMeasure
-                <> "\n\n  | "
-                <> pastMeasure
-                <> "\n\n  <"
-                <> pastMeasure
-                <> "\n";
+            "# \{pastMeasure}\n\n| \{pastMeasure}\n\n<\{pastMeasure}\n\n"
+                <> "```\n\{pastMeasure}\n```\n\n"
+                <> "- item\n# \{pastMeasure}\n\n- item\n| \{pastMeasure}\n\n"
+                <> "- item\n<\{pastMeasure}\n\n- item\n\n  # \{pastMeasure}\n\n"
+                <> "  | \{pastMeasure}\n\n  <\{pastMeasure}\n";
         Test.equal(paragraphsOf("f.md", text), [])
     })
 
@@ -1643,16 +1615,7 @@ let leavesUnmeasured =
 // where its lines stop being indented past it, a long line after it among
 // them; a numbered item may carry a letter.
 let readsItems = Test.Case(name = "reads a list item as a paragraph", run = fn() = {
-    let text =
-        "- "
-            <> pastMeasure
-            <> "\n- short\n  "
-            <> pastMeasure
-            <> "\n"
-            <> pastMeasure
-            <> "\n1a. "
-            <> pastMeasure
-            <> "\n";
+    let text = "- \{pastMeasure}\n- short\n  \{pastMeasure}\n\{pastMeasure}\n1a. \{pastMeasure}\n";
     Test.equal(List.map(paragraphsOf("f.md", text),
                         fn(paragraph) = #(paragraph.file, paragraph.lineNumber)),
                [#("f.md", 1), #("f.md", 2), #("f.md", 4), #("f.md", 5)])
@@ -1661,9 +1624,9 @@ let readsItems = Test.Case(name = "reads a list item as a paragraph", run = fn()
 // A paragraph is shown by its first 60 bytes, a character they cut short
 // left out.
 let showsTheBeginning = Test.Case(name = "shows a paragraph's first bytes", run = fn() = {
-    let line = String.repeat("a", 59) <> "§ " <> pastMeasure;
-    Test.equal(List.map(paragraphsOf("f.md", line), shown),
-               ["f.md:1: 152 words  " <> String.repeat("a", 59)])
+    let letters = String.repeat("a", 59);
+    let line = "\{letters}§ \{pastMeasure}";
+    Test.equal(List.map(paragraphsOf("f.md", line), shown), ["f.md:1: 152 words  \{letters}"])
 })
 
 // A backticked path under a top is found outside fenced code, with its
@@ -1693,10 +1656,10 @@ let readsADoubleSpan = Test.Case(name = "reads a double span holding a backtick"
 // content, and a longer one closes it.
 let readsTheFences = Test.Case(name = "reads a fenced block to its closing fence", run = fn() = {
     let below = "\n`src/after.ern`\n";
-    Test.equal(#(pathsIn("````\n```\n`src/inside.ern`\n````" <> below, ["src/"]),
-                 pathsIn("```\n~~~\n`src/inside.ern`\n```" <> below, ["src/"]),
-                 pathsIn("```\n```ernest\n`src/inside.ern`\n```  " <> below, ["src/"]),
-                 pathsIn("~~~\n`src/inside.ern`\n~~~~~" <> below, ["src/"]),
+    Test.equal(#(pathsIn("````\n```\n`src/inside.ern`\n````\{below}", ["src/"]),
+                 pathsIn("```\n~~~\n`src/inside.ern`\n```\{below}", ["src/"]),
+                 pathsIn("```\n```ernest\n`src/inside.ern`\n```  \{below}", ["src/"]),
+                 pathsIn("~~~\n`src/inside.ern`\n~~~~~\{below}", ["src/"]),
                  pathsIn("```\n`src/inside.ern`\n", ["src/"])),
                #([#(5, "src/after.ern")],
                  [#(5, "src/after.ern")],
@@ -1740,7 +1703,7 @@ let dropsTheEndSpaces = Test.Case(name = "drops a span's space at each end", run
 // A paragraph inside a block of four backticks, after a line of three that
 // the block quotes, is not measured, and one after the block is.
 let measuresByTheFence = Test.Case(name = "measures a paragraph by the fence rule", run = fn() = {
-    let text = "````\n```\n" <> pastMeasure <> "\n````\n" <> pastMeasure <> "\n";
+    let text = "````\n```\n\{pastMeasure}\n````\n\{pastMeasure}\n";
     Test.equal(List.map(paragraphsOf("f.md", text),
                         fn(paragraph) = #(paragraph.lineNumber, paragraph.count)),
                [#(5, 151)])
@@ -2102,9 +2065,9 @@ let findsAChangedPart = Test.Case(name = "finds a part with a line changed", run
         "intro\n\n```ernest\nfn count(total : Int) : Int =\n    total + 2\n```\n\n"
             <> "```ernest\n  let twice = total * 2;\n\nfn count(total : Int)\n```\n";
     Test.equal(unquoted("README.md", String.lines(text), [quotedSource]),
-               ["README.md:4" <> quotedNowhere,
-                "README.md:9" <> quotedNowhere,
-                "README.md:11" <> quotedNowhere])
+               ["README.md:4\{quotedNowhere}",
+                "README.md:9\{quotedNowhere}",
+                "README.md:11\{quotedNowhere}"])
 })
 
 // A block's parts are its lines between blank lines, each held alone, so
@@ -2114,7 +2077,7 @@ let findsOnlyThePart = Test.Case(name = "names only the part that stands nowhere
         "```ernest\nfn count(total : Int) : Int =\n    total + 1\n\n"
             <> "fn double(total : Int) : Int =\n    total * 2\n```\n";
     Test.equal(unquoted("README.md", String.lines(text), [quotedSource]),
-               ["README.md:5" <> quotedNowhere])
+               ["README.md:5\{quotedNowhere}"])
 })
 
 // Only a block fenced as Ernest is read: neither a bare block, one of
@@ -2131,7 +2094,7 @@ let readsALongerErnestFence =
         let text =
             "````ernest\nfn count(total : Int) : Int =\n    total + 1\n\n```\nfn nowhere() = 1\n````\n";
         Test.equal(unquoted("README.md", String.lines(text), [quotedSource]),
-                   ["README.md:5" <> quotedNowhere])
+                   ["README.md:5\{quotedNowhere}"])
     })
 
 // A part whose lines stand in the module, but with a line of code between
@@ -2139,7 +2102,7 @@ let readsALongerErnestFence =
 let findsLinesApart = Test.Case(name = "finds a part whose lines stand apart", run = fn() = {
     let text = "```ernest\nfn double(total : Int) : Int = {\n    twice\n}\n```\n";
     Test.equal(unquoted("README.md", String.lines(text), [quotedSource]),
-               ["README.md:2" <> quotedNowhere])
+               ["README.md:2\{quotedNowhere}"])
 })
 
 // A file of the log holds 262,144 bytes at most: docs/log.md past them is
@@ -2207,7 +2170,7 @@ let findsTheSplitBroken = Test.Case(name = "finds what a split log breaks", run 
     let later =
         "# Decisions, 2026-11-13\n\n## Second\n\n*2026-11-12.* A day early.\n\n"
             <> "## Third\n\n*2026-11-13.* The third.\n";
-    let earlier = indexedDay <> "\n## Last\n";
+    let earlier = "\{indexedDay}\n## Last\n";
     let under =
         ["docs/log/README.md",
          "docs/log/2026-11-13.md",
@@ -2230,13 +2193,13 @@ let findsTheSplitBroken = Test.Case(name = "finds what a split log breaks", run 
                 "docs/log/2026-11-12.md:7: the entry opens with no *2026-11-12.*",
                 "docs/log/2026-11-13.md:7: *Third* is not in the index on 2026-11-13's line",
                 "docs/log/2026-11-12.md:7: *Last* is not in the index on 2026-11-12's line",
-                "docs/log/README.md:5: [Gone](2026-11-12.md#gone)" <> noEntry <> "2026-11-12.md",
-                "docs/log/README.md:7: [Second](2026-11-13.md#second)" <> twice,
-                "docs/log/README.md:9: [Third](2026-11-12.md#third)" <> noEntry <> "2026-11-13.md",
+                "docs/log/README.md:5: [Gone](2026-11-12.md#gone)\{noEntry}2026-11-12.md",
+                "docs/log/README.md:7: [Second](2026-11-13.md#second)\{twice}",
+                "docs/log/README.md:9: [Third](2026-11-12.md#third)\{noEntry}2026-11-13.md",
                 "docs/log/README.md:7: the index's days stand newest first, each once",
                 "docs/log/README.md:9: the index's days stand newest first, each once",
-                "docs/log/README.md:10" <> unread,
-                "docs/log/README.md:11" <> unread])
+                "docs/log/README.md:10\{unread}",
+                "docs/log/README.md:11\{unread}"])
 })
 
 // Two days of the index on adjacent lines, with no blank line between, are a
