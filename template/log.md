@@ -596,3 +596,7 @@ The rewrite for issue #19 (*Strings written as interpolations*) left `placeOf(..
 ## The interpolation rule stands, 2026-12-01
 
 Ernest closed joagre/ernest#35 not taken, as it closed ernest-epx's #34, the same finding: each line is spelled by what it joins, a name or a field in a hole and a call alone joined by `<>` (Ernest's log, *Never a Mixed Line* and *A Call Alone Joined to a Literal Stays a Chain*). Binding every call joined to a literal would add a `let` held only for a hole at 6 more lines of `tools/docs.ern`, the cost the rewrite weighed and did not carry (*The interpolation rule carried to Ernest*). The template agrees, since the rule is itself one way to a line (principle 2), and the line leaves `docs/language_feedback.md`.
+
+## An error's words, 2026-12-01
+
+`tools/docs.ern`'s `readBytes` wrote a file it could not read as `docs: cannot read FILE: Io.NotFound`, by `Io.show`, which writes a value as code writes it. Ernest 0.13.0's `Io.errorText` gives an `Io.Error` in words to stand after a program's own, and Ernest's style guide binds them as `errorText`, not `reason`, which names a `Reason` (Ernest's log, *An Error's Words Are `errorText`*, from ernest-epx's issue #33). The checker now writes `docs: cannot read FILE: not found`, by `let errorText = Io.errorText(error)` (principle 1: a reader of a tool's message predicts words, not a constructor).

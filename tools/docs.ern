@@ -330,8 +330,8 @@ fn readBytes(file : String) : Bytes =
         Right(bytes) ->
             bytes
       | Left(error) -> {
-            let reason = Io.show(error);
-            Io.printlnError("docs: cannot read \{file}: \{reason}");
+            let errorText = Io.errorText(error);
+            Io.printlnError("docs: cannot read \{file}: \{errorText}");
             Os.exit(1)
         }
     }
