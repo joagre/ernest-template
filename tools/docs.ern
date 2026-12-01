@@ -1479,8 +1479,8 @@ fn indexFaults(lines : List(#(Int, String)), days : List(DayFile)) : List(String
             None
       | None ->
             Some(placeOf(logIndex, lineNumber)
-                     <> "the line is no index line, "
-                     <> "**YYYY-MM-DD.** [Title](YYYY-MM-DD.md#anchor); …")
+                     <> "the line is no index line, **YYYY-MM-DD.** [Title](YYYY-MM-DD.md#anchor); "
+                     <> "…")
     });
     List.flatMap(days, fn(day) = unindexed(day, indexLines))
         <> List.flatMap(indexLines, fn(indexLine) = linkFaults(indexLine, days))
@@ -1603,11 +1603,22 @@ let listsThePastMeasure = Test.Case(name = "lists a paragraph past the measure",
 let leavesUnmeasured =
     Test.Case(name = "leaves a heading, a table, a tag and a fence unmeasured", run = fn() = {
         let text =
-            "# \{pastMeasure}\n\n| \{pastMeasure}\n\n<\{pastMeasure}\n\n"
-                <> "```\n\{pastMeasure}\n```\n\n"
-                <> "- item\n# \{pastMeasure}\n\n- item\n| \{pastMeasure}\n\n"
-                <> "- item\n<\{pastMeasure}\n\n- item\n\n  # \{pastMeasure}\n\n"
-                <> "  | \{pastMeasure}\n\n  <\{pastMeasure}\n";
+            "# \{pastMeasure}\n\n"
+                <> "| \{pastMeasure}\n\n"
+                <> "<\{pastMeasure}\n\n"
+                <> "```\n"
+                <> "\{pastMeasure}\n"
+                <> "```\n\n"
+                <> "- item\n"
+                <> "# \{pastMeasure}\n\n"
+                <> "- item\n"
+                <> "| \{pastMeasure}\n\n"
+                <> "- item\n"
+                <> "<\{pastMeasure}\n\n"
+                <> "- item\n\n"
+                <> "  # \{pastMeasure}\n\n"
+                <> "  | \{pastMeasure}\n\n"
+                <> "  <\{pastMeasure}\n";
         Test.equal(paragraphsOf("f.md", text), [])
     })
 
@@ -1637,7 +1648,10 @@ let findsPaths = Test.Case(name = "finds the backticked paths", run = fn() = {
     let text =
         "see `src/a.ern` and `lib/*/build`, `bin/<name>`, `src/`, `other/x`\n"
             <> "`bin/a --config-dir dir b.json`\n"
-            <> "```\n`src/fenced.ern`\n```\n`docs/b.md`, `docs/man/m.md`, `docs/modules/m.md`";
+            <> "```\n"
+            <> "`src/fenced.ern`\n"
+            <> "```\n"
+            <> "`docs/b.md`, `docs/man/m.md`, `docs/modules/m.md`";
     Test.equal(pathsIn(text, ["src/", "docs/", "lib/", "bin/"]),
                [#(1, "src/a.ern"), #(6, "docs/b.md")])
 })
@@ -1762,8 +1776,12 @@ let holdsTheNoteWritten =
     Test.Case(name = "holds the paths of the note being written", run = fn() = {
         let held = heldOf(["README.md", "src/a.ern"]);
         let text =
-            "# Changes\n\nAs `test/gone.ern` says.\n\n## 0.2.0, 2026-11-07\n\n- `src/new.ern`\n\n"
-                <> "## 0.1.0, 2026-11-02\n\n- `src/old.ern`\n";
+            "# Changes\n\n"
+                <> "As `test/gone.ern` says.\n\n"
+                <> "## 0.2.0, 2026-11-07\n\n"
+                <> "- `src/new.ern`\n\n"
+                <> "## 0.1.0, 2026-11-02\n\n"
+                <> "- `src/old.ern`\n";
         let preamble = "CHANGES.md:3: `test/gone.ern` names nothing";
         let written = "CHANGES.md:7: `src/new.ern` names nothing";
         Test.equal(#(missingInChanges(text, Some("0.1.0"), held),
@@ -1855,8 +1873,14 @@ let findsCitations = Test.Case(name = "finds the design's citations", run = fn()
 // heading, a deeper one and a fenced one are none.
 let readsSections = Test.Case(name = "reads the design's sections", run = fn() = {
     let text =
-        "# Design\n\n## 1. What it does\n\n## Glossary\n\n### 2. A part\n\n"
-            <> "```\n## 3. Fenced\n```\n\n## 12. Windows\n";
+        "# Design\n\n"
+            <> "## 1. What it does\n\n"
+            <> "## Glossary\n\n"
+            <> "### 2. A part\n\n"
+            <> "```\n"
+            <> "## 3. Fenced\n"
+            <> "```\n\n"
+            <> "## 12. Windows\n";
     Test.equal(sectionsOf(text), [1, 12])
 })
 
@@ -1869,11 +1893,14 @@ let findsTested = Test.Case(name = "finds the sections the tests cite", run = fn
     let text =
         "// design §1, §2: one test.\n"
             <> "let first = Test.Case(name = \"a\", =run)\n\n"
-            <> "// The formatter's split,\n// design §3: a second.\n"
-            <> "let second =\n    Test.Case(name = \"b\", =run)\n\n"
+            <> "// The formatter's split,\n"
+            <> "// design §3: a second.\n"
+            <> "let second =\n"
+            <> "    Test.Case(name = \"b\", =run)\n\n"
             <> "/// design §4: a doc block.\n"
             <> "let third = Test.Case(name = \"c\", =run)\n\n"
-            <> "// design §5: no test.\nlet value = 5\n\n"
+            <> "// design §5: no test.\n"
+            <> "let value = 5\n\n"
             <> "// design §6: exported.\n"
             <> "export let fourth = Test.Case(name = \"d\", =run)\n\n"
             <> "// design §7: a blank line below.\n\n"
@@ -1923,8 +1950,12 @@ let findsHistory = Test.Case(name = "finds the history a comment names", run = f
 // number, a space between or not; the bare word is let through.
 let findsSteps = Test.Case(name = "finds a step of the plan a user reads", run = fn() = {
     let text =
-        "as Milestone 2 has it\nbuilt in MVP4.\nthe steps 3 and more\nItem 2 of it\n"
-            <> "the milestones, an MVP, the MVPs 4, type Milestone = x\nas MVP 4 has it\n";
+        "as Milestone 2 has it\n"
+            <> "built in MVP4.\n"
+            <> "the steps 3 and more\n"
+            <> "Item 2 of it\n"
+            <> "the milestones, an MVP, the MVPs 4, type Milestone = x\n"
+            <> "as MVP 4 has it\n";
     Test.equal(naming("README.md", List.indexed(String.lines(text)), "the line", stepAt),
                ["README.md:1: the line names a milestone",
                 "README.md:2: the line names a milestone",
@@ -1957,8 +1988,10 @@ let readsACommentOnce = Test.Case(name = "reads a comment of a module once", run
 // file but the log's, CHANGELOG.md or one under catalog/.
 let findsNotes = Test.Case(name = "finds what a release's note leaves out", run = fn() = {
     let text =
-        "# Changes\n\nEach note; the plan, a review and its readers, 2026-11-07, finding C7.\n\n"
-            <> "## 0.2.0, 2026-11-07\n\nThe release a newcomer reads, the reader now.\n\n"
+        "# Changes\n\n"
+            <> "Each note; the plan, a review and its readers, 2026-11-07, finding C7.\n\n"
+            <> "## 0.2.0, 2026-11-07\n\n"
+            <> "The release a newcomer reads, the reader now.\n\n"
             <> "- A change: §3; *A Log Entry*\n"
             <> "- Done 2026-11-06, as the plan says.\n"
             <> "- Read by the code reader of the Review: §4.\n"
@@ -2053,8 +2086,12 @@ let readsPastComments =
 let holdsQuotedComments =
     Test.Case(name = "holds a part that quotes the module's comments", run = fn() = {
         let text =
-            "```ernest\n// The counter.\nfn count(total : Int) : Int =\n    // one more\n"
-                <> "    total + 1\n```\n";
+            "```ernest\n"
+                <> "// The counter.\n"
+                <> "fn count(total : Int) : Int =\n"
+                <> "    // one more\n"
+                <> "    total + 1\n"
+                <> "```\n";
         Test.equal(unquoted("README.md", String.lines(text), [quotedSource]), [])
     })
 
@@ -2062,8 +2099,15 @@ let holdsQuotedComments =
 // compared whole, so one indented less, or cut short, is a change.
 let findsAChangedPart = Test.Case(name = "finds a part with a line changed", run = fn() = {
     let text =
-        "intro\n\n```ernest\nfn count(total : Int) : Int =\n    total + 2\n```\n\n"
-            <> "```ernest\n  let twice = total * 2;\n\nfn count(total : Int)\n```\n";
+        "intro\n\n"
+            <> "```ernest\n"
+            <> "fn count(total : Int) : Int =\n"
+            <> "    total + 2\n"
+            <> "```\n\n"
+            <> "```ernest\n"
+            <> "  let twice = total * 2;\n\n"
+            <> "fn count(total : Int)\n"
+            <> "```\n";
     Test.equal(unquoted("README.md", String.lines(text), [quotedSource]),
                ["README.md:4\{quotedNowhere}",
                 "README.md:9\{quotedNowhere}",
@@ -2074,8 +2118,12 @@ let findsAChangedPart = Test.Case(name = "finds a part with a line changed", run
 // only the part that stands nowhere is named.
 let findsOnlyThePart = Test.Case(name = "names only the part that stands nowhere", run = fn() = {
     let text =
-        "```ernest\nfn count(total : Int) : Int =\n    total + 1\n\n"
-            <> "fn double(total : Int) : Int =\n    total * 2\n```\n";
+        "```ernest\n"
+            <> "fn count(total : Int) : Int =\n"
+            <> "    total + 1\n\n"
+            <> "fn double(total : Int) : Int =\n"
+            <> "    total * 2\n"
+            <> "```\n";
     Test.equal(unquoted("README.md", String.lines(text), [quotedSource]),
                ["README.md:5\{quotedNowhere}"])
 })
@@ -2092,7 +2140,12 @@ let readsOnlyErnest = Test.Case(name = "reads only a block fenced as ernest", ru
 let readsALongerErnestFence =
     Test.Case(name = "reads a longer fence's block as ernest", run = fn() = {
         let text =
-            "````ernest\nfn count(total : Int) : Int =\n    total + 1\n\n```\nfn nowhere() = 1\n````\n";
+            "````ernest\n"
+                <> "fn count(total : Int) : Int =\n"
+                <> "    total + 1\n\n"
+                <> "```\n"
+                <> "fn nowhere() = 1\n"
+                <> "````\n";
         Test.equal(unquoted("README.md", String.lines(text), [quotedSource]),
                    ["README.md:5\{quotedNowhere}"])
     })
@@ -2138,14 +2191,24 @@ let indexedDay : String = "# Decisions, 2026-11-12\n\n## First\n\n*2026-11-12.* 
 // anchor, and the text above the index is not read.
 let holdsTheSplit = Test.Case(name = "holds a log split by day", run = fn() = {
     let index =
-        "# Decisions\n\nWhat stood above, `docs/design.md` and [a link](x.md#y).\n\n## Index\n\n"
-            <> "**2026-11-13.** [Second](2026-11-13.md#second); "
-            <> "[Second](2026-11-13.md#second-1); [Third, *again*](2026-11-13.md#third-again)\n\n"
+        "# Decisions\n\n"
+            <> "What stood above, `docs/design.md` and [a link](x.md#y).\n\n"
+            <> "## Index\n\n"
+            <> "**2026-11-13.** [Second](2026-11-13.md#second); [Second](2026-11-13.md#second-1); "
+            <> "[Third, *again*](2026-11-13.md#third-again)\n\n"
             <> "**2026-11-12.** [First](2026-11-12.md#first)\n";
     let day =
-        "# Decisions, 2026-11-13\n\n## Second\n\n*2026-11-13.* The second.\n\n"
-            <> "```\n## Fenced\n```\n\n## Second\n\n*2026-11-13.* Again.\n\n### A part\n\n"
-            <> "## Third, *again*\n\n*2026-11-13, decided 2026-11-20.* The third.\n";
+        "# Decisions, 2026-11-13\n\n"
+            <> "## Second\n\n"
+            <> "*2026-11-13.* The second.\n\n"
+            <> "```\n"
+            <> "## Fenced\n"
+            <> "```\n\n"
+            <> "## Second\n\n"
+            <> "*2026-11-13.* Again.\n\n"
+            <> "### A part\n\n"
+            <> "## Third, *again*\n\n"
+            <> "*2026-11-13, decided 2026-11-20.* The third.\n";
     let texts =
         [#("docs/log/README.md", index),
          #("docs/log/2026-11-13.md", day),
@@ -2161,15 +2224,19 @@ let holdsTheSplit = Test.Case(name = "holds a log split by day", run = fn() = {
 // naming the file and the line.
 let findsTheSplitBroken = Test.Case(name = "finds what a split log breaks", run = fn() = {
     let index =
-        "# Decisions\n\n## Index\n\n"
+        "# Decisions\n\n"
+            <> "## Index\n\n"
             <> "**2026-11-12.** [First](2026-11-12.md#first); [Gone](2026-11-12.md#gone)\n\n"
             <> "**2026-11-13.** [Second](2026-11-13.md#second); [Second](2026-11-13.md#second)\n\n"
             <> "**2026-11-13.** [Third](2026-11-12.md#third)\n"
             <> "Not an index line\n"
             <> "**2026-11-11.** [First](2026-11-11.md#first) and more\n";
     let later =
-        "# Decisions, 2026-11-13\n\n## Second\n\n*2026-11-12.* A day early.\n\n"
-            <> "## Third\n\n*2026-11-13.* The third.\n";
+        "# Decisions, 2026-11-13\n\n"
+            <> "## Second\n\n"
+            <> "*2026-11-12.* A day early.\n\n"
+            <> "## Third\n\n"
+            <> "*2026-11-13.* The third.\n";
     let earlier = "\{indexedDay}\n## Last\n";
     let under =
         ["docs/log/README.md",
@@ -2207,7 +2274,8 @@ let findsTheSplitBroken = Test.Case(name = "finds what a split log breaks", run 
 let findsTheDaysAdjacent =
     Test.Case(name = "finds an index's days on adjacent lines", run = fn() = {
         let index =
-            "# Decisions\n\n## Index\n\n"
+            "# Decisions\n\n"
+                <> "## Index\n\n"
                 <> "**2026-11-13.** [Second](2026-11-13.md#second)\n"
                 <> "**2026-11-12.** [First](2026-11-12.md#first)\n";
         let day = "# Decisions, 2026-11-13\n\n## Second\n\n*2026-11-13.* The second.\n";

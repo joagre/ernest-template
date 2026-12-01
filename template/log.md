@@ -600,3 +600,9 @@ Ernest closed joagre/ernest#35 not taken, as it closed ernest-epx's #34, the sam
 ## An error's words, 2026-12-01
 
 `tools/docs.ern`'s `readBytes` wrote a file it could not read as `docs: cannot read FILE: Io.NotFound`, by `Io.show`, which writes a value as code writes it. Ernest 0.13.0's `Io.errorText` gives an `Io.Error` in words to stand after a program's own, and Ernest's style guide binds them as `errorText`, not `reason`, which names a `Reason` (Ernest's log, *An Error's Words Are `errorText`*, from ernest-epx's issue #33). The checker now writes `docs: cannot read FILE: not found`, by `let errorText = Io.errorText(error)` (principle 1: a reader of a tool's message predicts words, not a constructor).
+
+## Long strings split by the guide, 2026-12-02
+
+Ernest's style guide, as `ern 0.13.0+afc9f833` installs it, splits a string too long for its line after each run of line ends that more text follows and, where a line still does not fit, after the last space that fits, and makes strings joined by `<>` that fit their line as one into one string. Only Ernest's own style test checks it, so it was applied by reading. `tools/docs.ern` re-splits 15 strings at their line ends, most of them test texts, splits 2 at a space, and splits the one literal past 100 columns; `src/name.ern` needed nothing. With the joins between literals taken out, the file is what it was, so every message and test text is unchanged.
+
+Where the paragraph reads two ways, a run of literals joined by `<>` is read as one string, after a call too, so `indexFaults`'s message ends in a string of `…` alone.
