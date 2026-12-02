@@ -618,3 +618,9 @@ Ernest 0.13.0 brings `ern install` and `ern uninstall`, which enter a package in
 A library's `install` now builds it and runs `ern install`: from a checkout, on a tree staged under `stage/` as `release` stages one, since the Erlang stands under `erl/` and `src/` may hold untracked files; from an unpacked archive, on its own directory. Its `uninstall` runs `ern uninstall`. Installing `release`'s archive was weighed and not taken, since `release` asks a release of `ern`, committed files and the whole test run of a library only tried in the shell.
 
 Both refuse a `PREFIX` given, since a package goes into the `ern`'s own tree and input is never accepted silently (`CLAUDE.md`, *Who decides*). The Makefile tells a library from an application as it is read, by the launcher's test its recipe ran before, so that each target has one recipe for each; an application's are unchanged. The README's first step has a library keep its two lines, worded for the `ern`'s installation. The tag that carries it comes out the day Ernest's release does.
+
+## The launcher's two texts, 2026-12-02
+
+ernest-httpd's release review found two texts of the launcher and filed the template's issue #18. Its comment, and `docs/build.md`'s *The launcher*, said a `--config-dir` with an empty directory is refused, where the code refuses an empty argument and `ern run` refuses an empty directory on its own terms: both now say an empty argument.
+
+Its refusal of an `ern` it cannot run, `cannot run ern`, named no remedy, and an operator meets it the first time `ern` is not on `PATH`: it now reads `cannot run ern: put ern on PATH, or name it with ERN=`, the same after a path `ERN` names, with status 127 as before. A second text for a path `ERN` names was weighed and not taken, since one line names the remedy in both cases. ernest-httpd's session agreed with the fix before it was built, and takes the new text into its README and its launcher's test with the tag.
