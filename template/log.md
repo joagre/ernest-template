@@ -610,3 +610,11 @@ Where the paragraph reads two ways, a run of literals joined by `<>` is read as 
 ## The split's two readings carried to Ernest, 2026-12-02
 
 Applying the guide's split (*Long strings split by the guide*) met two places where its paragraph reads two ways: whether literals joined by `<>` after a call are one string, which decides whether `indexFaults`'s message ends in `…` alone, and whether a line end beside a hole is text, which decides whether `"\{pastMeasure}\n"` holds holes alone. Two readings give two layouts of one string (principle 2). Ernest's session had said that what is unclear in the guide is a finding for Ernest's tracker, so it is a line of `docs/language_feedback.md`, carried as joagre/ernest#42 with a program that lays the message out by each reading, and the line shrinks to a pointer. Should Ernest read the call's case as two strings, the earlier split comes back.
+
+## A library's install by `ern install`, 2026-12-02
+
+Ernest 0.13.0 brings `ern install` and `ern uninstall`, which enter a package into the installation of the `ern` that runs and take it out, so that `ern shell` and a program of one file anywhere load it with no manifest (report §11.9). A library's `make install` said there was nothing to install, and Ernest's session filed the template's issue #20: ernest-epx's first user types `make install` the day 0.13.0 is out.
+
+A library's `install` now builds it and runs `ern install`: from a checkout, on a tree staged under `stage/` as `release` stages one, since the Erlang stands under `erl/` and `src/` may hold untracked files; from an unpacked archive, on its own directory. Its `uninstall` runs `ern uninstall`. Installing `release`'s archive was weighed and not taken, since `release` asks a release of `ern`, committed files and the whole test run of a library only tried in the shell.
+
+Both refuse a `PREFIX` given, since a package goes into the `ern`'s own tree and input is never accepted silently (`CLAUDE.md`, *Who decides*). The Makefile tells a library from an application as it is read, by the launcher's test its recipe ran before, so that each target has one recipe for each; an application's are unchanged. The README's first step has a library keep its two lines, worded for the `ern`'s installation. The tag that carries it comes out the day Ernest's release does.

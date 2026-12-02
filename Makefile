@@ -33,10 +33,13 @@
 #                 in bin/, build/'s modules, package.conf, VERSION, lib/'s
 #                 packages and the program's own Erlang in lib/NAME/, of its
 #                 priv/ what ERL_PRIV names, and the documents in
-#                 share/doc/NAME/
+#                 share/doc/NAME/; a library's builds, then enters the
+#                 package into the installation of the ern that runs, by ern
+#                 install, and takes no PREFIX
 #   make uninstall  removes from PREFIX what make install put there, and then
 #                 share/doc, share, lib and bin under it, each where it is
-#                 empty
+#                 empty; a library's takes the package out of the
+#                 installation of the ern that runs, by ern uninstall
 #   make clean    removes what the build wrote, stage/ among it, and each
 #                 package ern unpack wrote under lib/ beside its archive; it
 #                 leaves the archives, the links under lib/, and what each
@@ -66,7 +69,8 @@ RUN_NEEDS   =
 # example's shell, runs that one too; a file not called ern is not reached so.
 ERN        ?= ern
 export PATH := $(if $(findstring /,$(ERN)),$(abspath $(dir $(ERN))):)$(PATH)
-# Where make install puts the program and make uninstall removes it from.
+# Where an application's make install puts the program and make uninstall
+# removes it from; a library's refuses one given.
 PREFIX     ?= /usr/local
 
 # Ernest's own libraries stand on every job's load path, and so does each
@@ -108,6 +112,12 @@ SOURCES       = $(if $(wildcard .git),$(shell $(GIT) ls-files src))
 # An installation's own directories under PREFIX, beside its launcher.
 TREE          = $(PREFIX)/lib/$(NAME)
 DOC_DIR       = $(PREFIX)/share/doc/$(NAME)
+# Whether the program is a library, with no launcher at bin/NAME: yes, or
+# nothing.
+LIBRARY      := $(shell test -x bin/$(NAME) || echo yes)
+# A PREFIX given to a library, on make's command line or in the environment,
+# which make install and make uninstall refuse; the default is not given.
+PREFIX_GIVEN  = $(and $(LIBRARY),$(filter command line environment%,$(origin PREFIX)))
 
 .PHONY: all lib build test examples run doc format release install uninstall clean
 
@@ -390,6 +400,12 @@ adopted = test -L $(TREE) || test -f $(TREE)/package.conf || \
 emptied = test ! -d $(TREE) || test -L $(TREE) || \
 	find $(TREE) -mindepth 1 -maxdepth 1 ! -name package.conf -exec rm -rf {} +
 
+# A PREFIX given to a library refused, before anything is built or written:
+# a package goes into the tree of the ern that installs it (report §11.9).
+prefixed = test -z "$(PREFIX_GIVEN)" || \
+	{ echo "$(NAME) is a library, which ern install enters into the installation" \
+	    "of the ern that runs: PREFIX is not taken"; exit 1; }
+
 # What make builds, installed: an installation already there replaced
 # whole, so that no module of an older one is left. Before anything under
 # PREFIX is removed or written, it refuses another application's priv/ and
@@ -405,8 +421,33 @@ emptied = test ! -d $(TREE) || test -L $(TREE) || \
 # build compiles nothing again, so that an archive installs as it was
 # compiled, and under another ern it builds them again from the sources the
 # archive carries.
-install: all
-	@test -x bin/$(NAME) || { echo "$(NAME) is a library: nothing to install"; exit 1; }
+#
+# A library's install builds it too, then enters it into the installation of
+# the ern that runs, by ern install (report §11.9). It refuses a PREFIX given
+# first, and then another application's priv/ and ERL_PRIV as make release
+# does. From a checkout it gives ern install a tree staged in
+# stage/NAME-VERSION/ as make release stages one: package.conf, VERSION, the
+# sources of SOURCES and the program's own Erlang, emptied first and removed
+# however the step ends, with stage/ where nothing else stands in it. From an
+# unpacked archive it gives the archive's own directory, which holds those at
+# its top.
+install: $(if $(PREFIX_GIVEN),,all)
+ifeq ($(LIBRARY),yes)
+	@$(prefixed)
+	@$(privs)
+	@$(carried)
+	@if test -e .git; then \
+	    trap 'rm -rf stage/$(NAME)-$(VERSION); rmdir stage 2>/dev/null' EXIT; \
+	    trap 'exit 1' HUP INT TERM; \
+	    rm -rf stage/$(NAME)-$(VERSION) && mkdir -p stage/$(NAME)-$(VERSION) && \
+	    tar chf - $(SOURCES) VERSION package.conf | tar xf - -C stage/$(NAME)-$(VERSION) && \
+	    $(call erlang,stage/$(NAME)-$(VERSION)) && \
+	    echo "$(ERN) install stage/$(NAME)-$(VERSION)" && \
+	    $(ERN) install stage/$(NAME)-$(VERSION); \
+	else \
+	    echo "$(ERN) install ." && $(ERN) install .; \
+	fi
+else
 	@test -f build/$(NAME).erc || \
 	    { echo "build/$(NAME).erc is not there: make builds it from src/$(NAME).ern"; exit 1; }
 	@if test -e $(TREE) || test -L $(TREE); then \
@@ -430,6 +471,7 @@ install: all
 	@$(call packages,$(TREE))
 	@$(call erlang,$(TREE))
 	tar cf - $(DOCS) | tar xf - -C $(DOC_DIR)
+endif
 
 # What make install put under PREFIX removed: the launcher, lib/NAME and
 # share/doc/NAME, once lib/NAME is found an installation, empty or holding
@@ -439,7 +481,14 @@ install: all
 # package.conf last, as make install removes them. Then share/doc, share,
 # lib and bin under PREFIX go, deepest first, each where it is empty,
 # whoever made it; PREFIX itself stays.
+#
+# A library's uninstall refuses a PREFIX given, and then takes the package out
+# of the installation of the ern that runs, by ern uninstall NAME.
 uninstall:
+ifeq ($(LIBRARY),yes)
+	@$(prefixed)
+	$(ERN) uninstall $(NAME)
+else
 	@test -e $(TREE) || test -L $(TREE) || \
 	    { echo "no installation of $(NAME) under $(PREFIX)"; exit 1; }
 	@$(installation) || \
@@ -451,6 +500,7 @@ uninstall:
 	@for dir in $(PREFIX)/share/doc $(PREFIX)/share $(PREFIX)/lib $(PREFIX)/bin; do \
 	    rmdir $$dir 2>/dev/null || true; \
 	done
+endif
 
 # What the build, make doc, make examples and make release wrote goes, stage/
 # among it, and so does each package ern unpack wrote under lib/, a directory
