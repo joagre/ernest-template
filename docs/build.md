@@ -20,6 +20,8 @@ One Makefile at the top. The variables an application edits stand first, and the
 
 **The examples.** A program of `examples/` is an `.ern` file at its top, and what else stands under it is data. `examples` builds each into `examples/build/` with the program on its load path, and runs it with one argument, `build/examples/<program>` followed by `EXAMPLE_SUFFIX`, the path it writes; a status other than 0 fails it. `test` runs `examples`, where there is a program, before its check of the documents, since a document may name what an example wrote. `EXAMPLES_MADE`, among the variables an application edits, names each directory the build writes under `examples/`, `examples/build/` and any a copy adds; `clean` removes each, and the documents an unpacked archive carries leave each out.
 
+An example a person also runs by hand, a server to visit or a client of a real service, keeps that way beside the one argument, as its opening comment says; with the argument, it needs nothing beyond the machine and its own data. By hand in a checkout, it runs as `examples` runs it: `ern run --load-path build examples/build/<program>.erc` and its arguments, with `--libs-dir erl` where `erl/` stands.
+
 **Run.** `run` builds the program and then each target `RUN_NEEDS` names, and runs the launcher with the arguments `RUN_ARGS` names; both are among the variables an application edits, and empty by default. A library has nothing to run, and `run` says so.
 
 **Clean.** `clean` removes what the build wrote, `stage/` among it, and each package `ern unpack` wrote under `lib/` where its archive stands beside it, with `ern unpack`'s lock. It leaves the archives, a link or a directory put under `lib/` by hand, and what each Erlang application under `erl/` built.
