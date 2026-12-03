@@ -20,7 +20,7 @@
 #                 wherever erl/ stands, each Erlang application under erl/
 #                 built by its own make
 #   make doc      the module pages, CommonMark under build/doc/, and the
-#                 manual pages, roff under build/man/
+#                 manual pages, roff in one directory, build/man/man3/
 #   make format   lays every module out
 #   make release  the archive, build/NAME-VERSION.tar.gz, staged in
 #                 stage/NAME-VERSION/, and its checksum beside it: its
@@ -211,8 +211,9 @@ run: all $(RUN_NEEDS)
 
 # The module pages, a CommonMark document for each module under build/doc/
 # at its module's path and their index, build/doc/index.md, and then the
-# manual pages, each in roff under build/man/ at its module's path,
-# build/man/Ernest.Name.3ern for the module Name (report §11.4).
+# manual pages, each in roff in one directory, build/man/man3/, as
+# build/man/man3/Ernest.Name.3ern for the module Name, where man -M build/man
+# finds them (report §11.4).
 doc: all
 	$(ERN) doc --doc-root build/doc src
 	$(ERN) doc --man --doc-root build/man src
@@ -334,11 +335,12 @@ erlang = if test -n "$(ERL_DEPS)" && test -d erl; then \
 # ERL_DEPS names no application NAME, ERL_DEPS empty among them, and a path
 # it names that the build did not make.
 #
-# A library's archive carries its pages too, from build/doc/ and build/man/,
-# the one copy a checkout holds: the module pages under docs/modules/ at
-# their paths, with the index as its README, and the manual pages under
-# docs/man/man3/, one directory, where man -M docs/man finds them. An
-# application's archive carries neither.
+# A library's archive carries its pages too, from build/doc/ and
+# build/man/man3/, the one copy a checkout holds: the module pages under
+# docs/modules/ at their paths, with the index as its README, and the manual
+# pages under docs/man/man3/, one directory, where man -M docs/man finds them.
+# A page under build/man/ outside man3/, which an ern before 0.13.0 wrote, is
+# not carried. An application's archive carries neither.
 release:
 	@version=$$($(ERN) --version) || exit 1; \
 	case $$version in *-dev|*+*) \
@@ -372,10 +374,8 @@ release:
 	    pages=stage/$(NAME)-$(VERSION)/docs; \
 	    mkdir -p $$pages/modules $$pages/man/man3 && \
 	    cp -RL build/doc/. $$pages/modules/ && \
-	    mv $$pages/modules/index.md $$pages/modules/README.md || exit 1; \
-	    for page in $$(find build/man -name '*.3ern'); do \
-	        cp $$page $$pages/man/man3/ || exit 1; \
-	    done; \
+	    mv $$pages/modules/index.md $$pages/modules/README.md && \
+	    cp -RL build/man/man3/. $$pages/man/man3/ || exit 1; \
 	fi
 	tar -czf build/$(NAME)-$(VERSION).tar.gz -C stage $(NAME)-$(VERSION)
 	cd build && sha256sum $(NAME)-$(VERSION).tar.gz > $(NAME)-$(VERSION).tar.gz.sha256
