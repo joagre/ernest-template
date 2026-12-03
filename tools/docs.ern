@@ -683,31 +683,12 @@ fn isProse(line : String) : Bool = {
         && !String.startsWith(trimmed, "<")
 }
 
+let itemOpening : Regex.Pattern = compiled(`\A(?:[-*] |\d+[a-z]?\. )`)
+
 // A list item: "- ", "* ", or a number, a small letter or none, a dot and a
 // space, "1. " or "1a. ".
-fn isItem(line : String) : Bool = {
-    let chars = String.toList(String.trimStart(line));
-    isBullet(chars)
-        || match afterNumber(chars) {
-            Some('.' :: ' ' :: _) -> true
-          | Some(letter :: '.' :: ' ' :: _) -> letter >= 'a' && letter <= 'z'
-          | _ -> false
-        }
-}
-
-fn isBullet(chars : List(Char)) : Bool =
-    match chars {
-        '-' :: ' ' :: _ -> true
-      | '*' :: ' ' :: _ -> true
-      | _ -> false
-    }
-
-// The characters after the digits the characters begin with, or `None`
-// where they begin with none.
-fn afterNumber(chars : List(Char)) : Optional(List(Char)) = {
-    let #(digits, rest) = List.splitWhile(chars, Char.isAsciiDigit);
-    if List.isEmpty(digits) then None else Some(rest)
-}
+fn isItem(line : String) : Bool =
+    Regex.contains(String.trimStart(line), itemOpening)
 
 fn indentation(line : String) : Int =
     String.size(line) - String.size(String.trimStart(line))
@@ -1023,12 +1004,11 @@ fn listed(previous : Word, words : List(Word)) : List(Citation) =
             citationsIn(words)
     }
 
+let citedSection : Regex.Pattern = compiled(`(?<=\A§)\d+`)
+
 // The section a word "§n" or "§n.m" cites, whatever follows its digits.
 fn cited(text : String) : Optional(Int) =
-    Optional.andThen(String.stripPrefix(text, "§"), fn(number) = {
-        let #(digits, _) = List.splitWhile(String.toList(number), Char.isAsciiDigit);
-        String.toInt(String.fromList(digits))
-    })
+    Optional.andThen(Regex.find(text, citedSection), fn(found) = String.toInt(found.text))
 
 //
 // The project's history
@@ -1143,9 +1123,11 @@ fn stepAt(words : List(#(String, String))) : Optional(String) =
       | _ -> None
     }
 
+let joinedMvp : Regex.Pattern = compiled(`\AMVP\d`)
+
 // Whether the word is "MVP" with its number joined to it, no space between.
 fn isJoinedMvp(word : String) : Bool =
-    beginsWithDigit(Optional.withDefault(String.stripPrefix(word, "MVP"), ""))
+    Regex.contains(word, joinedMvp)
 
 // The kind of a step the word names where a number follows it.
 fn numberedKind(word : String) : Optional(String) =
@@ -1232,45 +1214,32 @@ fn isReader(word : String, next : String) : Bool =
     List.contains(["cold", "code", "document", "documents", "independent", "security"], word)
         && List.contains(["reader", "readers"], next)
 
+// The punctuation at a word's start or its end; \x60 is the backtick, which a
+// raw string cannot hold.
+let outerPunctuation : Regex.Pattern = compiled(`\A[(),;:.*\x60"]+|[(),;:.*\x60"]+\z`)
+
 // The word without the punctuation around it, a quotation mark among it.
-fn bare(word : String) : String = {
-    let isMark =
-        fn(char : Char) = List.contains(['(', ')', ',', ';', ':', '.', '*', '`', '"'], char);
-    let #(_, rest) = List.splitWhile(String.toList(word), isMark);
-    let #(_, kept) = List.splitWhile(List.reverse(rest), isMark);
-    String.fromList(List.reverse(kept))
-}
+fn bare(word : String) : String =
+    Regex.replace(word, outerPunctuation, fn(_) = "")
+
+let findingName : Regex.Pattern = compiled(`\A[A-Z]{1,2}-?\d+\z`)
 
 // A finding's name: one capital or two, a dash or none, and a number, as E4
 // and S-2 are.
-fn isFindingName(word : String) : Bool = {
-    let #(capitals, rest) =
-        List.splitWhile(String.toList(word),
-                        fn(char) = Char.isUpper(char) && Char.toCodePoint(char) < 128);
-    let number = match rest {
-        '-' :: digits -> digits
-      | _ -> rest
-    };
-    List.contains([1, 2], List.size(capitals))
-        && !List.isEmpty(number)
-        && List.all(number, Char.isAsciiDigit)
-}
+fn isFindingName(word : String) : Bool =
+    Regex.contains(word, findingName)
 
 // A date of this century: four digits beginning 20, two and two, joined by
 // dashes.
 fn isDate(word : String) : Bool =
     String.startsWith(word, "20") && isDay(word)
 
+let wholeDay : Regex.Pattern = compiled(`\A\d{4}-\d{2}-\d{2}\z`)
+
 // A day as the log writes it, YYYY-MM-DD: four digits, two and two, joined
 // by dashes.
 fn isDay(word : String) : Bool =
-    match String.split(word, "-") {
-        [year, month, day] ->
-            List.map([year, month, day], String.size) == [4, 2, 2]
-                && List.all(String.toList(year <> month <> day), Char.isAsciiDigit)
-      | _ ->
-            false
-    }
+    Regex.contains(word, wholeDay)
 
 fn beginsWithDigit(word : String) : Bool =
     match String.toList(word) {
@@ -1394,18 +1363,17 @@ fn entriesOf(text : String) : List(Entry) = {
                            None)
 }
 
+let headingLine : Regex.Pattern = compiled(`(?s)\A(#{1,6}) (.*)`)
+
 // The heading a line is, one to six "#" and a space before its text, or
 // `None` where it is none.
-fn headingOf(lineNumber : Int, line : String) : Optional(Heading) = {
-    let #(marks, rest) = List.splitWhile(String.toList(line), fn(char) = char == '#');
-    let level = List.size(marks);
-    match rest {
-        ' ' :: text when level >= 1 && level <= 6 ->
-            Some(Heading(=lineNumber, =level, text = String.trim(String.fromList(text))))
+fn headingOf(lineNumber : Int, line : String) : Optional(Heading) =
+    Optional.map(Regex.find(line, headingLine), fn(found) = match found.groups {
+        [Some(marks), Some(text)] ->
+            Heading(=lineNumber, level = String.size(marks), text = String.trim(text))
       | _ ->
-            None
-    }
-}
+            fault("both groups of a heading's pattern take part in every match")
+    })
 
 // The first line after the line of the number given that is not blank, or
 // "" where there is none.
@@ -1583,6 +1551,20 @@ fn adjacent(indexLines : List(IndexLine)) : List(String) =
                            None)
 
 //
+// Patterns
+//
+
+// The pattern a text writes, compiled once at a top-level let, so that a text
+// that is no pattern ends the program before main, under the let's name. A
+// pattern held to a whole word ends at \z, since $ also matches before a
+// final line feed.
+fn compiled(text : String) : Regex.Pattern =
+    match Regex.compile(text) {
+        Right(pattern) -> pattern
+      | Left(error) -> fault(error.message)
+    }
+
+//
 // Tests
 //
 
@@ -1630,6 +1612,15 @@ let readsItems = Test.Case(name = "reads a list item as a paragraph", run = fn()
     Test.equal(List.map(paragraphsOf("f.md", text),
                         fn(paragraph) = #(paragraph.file, paragraph.lineNumber)),
                [#("f.md", 1), #("f.md", 2), #("f.md", 4), #("f.md", 5)])
+})
+
+// A list item opens, past its indentation, with "- ", "* ", or digits, a
+// small letter or none, a dot and a space; no other mark, no capital, no two
+// letters and no missing space opens one.
+let tellsItems = Test.Case(name = "tells a list item by its opening", run = fn() = {
+    let items = ["- a", "* a", "1. a", "12b. a", "  - a"];
+    let others = ["-a", "1.a", "a. a", "1A. a", "1ab. a", ". a", "+ a", ""];
+    Test.equal(List.filter(items <> others, isItem), items)
 })
 
 // A paragraph is shown by its first 60 bytes, a character they cut short
@@ -1869,6 +1860,15 @@ let findsCitations = Test.Case(name = "finds the design's citations", run = fn()
                  ["src/a.ern:5: design §5 is no section of docs/design.md"]))
 })
 
+// A word cites the section of the ASCII digits right after its "§", whatever
+// follows them; a word with no digits there, or none at its start, cites
+// none.
+let readsCited = Test.Case(name = "reads the section a word cites", run = fn() = {
+    let words = ["§9", "§3.1,", "§12)", "§", "§x", "x§1", "", "§-1", "§\u{663}"];
+    Test.equal(List.map(words, cited),
+               [Some(9), Some(3), Some(12), None, None, None, None, None, None])
+})
+
 // A section is a heading "## n. Title" outside fenced code; an unnumbered
 // heading, a deeper one and a fenced one are none.
 let readsSections = Test.Case(name = "reads the design's sections", run = fn() = {
@@ -1962,6 +1962,43 @@ let findsSteps = Test.Case(name = "finds a step of the plan a user reads", run =
                 "README.md:3: the line names a step",
                 "README.md:4: the line names an item",
                 "README.md:6: the line names a milestone"])
+})
+
+// A word is read without the punctuation around it, a backtick and a
+// quotation mark among it, and keeps what stands within it; a word of
+// punctuation alone is left empty.
+let baresWords = Test.Case(name = "reads a word without its punctuation", run = fn() = {
+    let words =
+        ["(step", "3)", "`docs/plan.md`'s", "\"quoted\".", "...", "", "a.b", "*Title*,", "[x]"];
+    Test.equal(List.map(words, bare),
+               ["step", "3", "docs/plan.md`'s", "quoted", "", "", "a.b", "Title", "[x]"])
+})
+
+// A finding's name is the whole word: one ASCII capital or two, a dash or
+// none, and ASCII digits.
+let readsFindingNames = Test.Case(name = "reads a finding's name", run = fn() = {
+    let names = ["C7", "S-2", "AB12", "AB-3"];
+    let others = ["ABC1", "A-", "A--1", "c7", "7", "C7x", "\u{c9}7", "C\u{663}", ""];
+    Test.equal(List.filter(names <> others, isFindingName), names)
+})
+
+// MVP joined to its number is "MVP" and an ASCII digit at the word's start.
+let readsJoinedMvp = Test.Case(name = "reads MVP joined to its number", run = fn() = {
+    let joined = ["MVP4", "MVP12"];
+    let others = ["MVP", "MVPs", "xMVP4", "mvp4", "MVP\u{663}", ""];
+    Test.equal(List.filter(joined <> others, isJoinedMvp), joined)
+})
+
+// A day is the whole word, four ASCII digits, two and two, joined by dashes,
+// a line feed after it among what makes it none; a date is a day of this
+// century.
+let readsDays = Test.Case(name = "reads a day and a date", run = fn() = {
+    let days = ["2026-11-12", "1970-01-01"];
+    let others = ["x2026-11-12", "2026-11-12x", "2026-11-1", "20261-11-12", "2026-11-12-13"];
+    let more = ["2026/11/12", "2026-1a-12", "2026-11-1\u{663}", "2026-11-12\n", ""];
+    Test.equal(#(List.filter(days <> others <> more, isDay),
+                 List.filter(days <> others <> more, isDate)),
+               #(days, ["2026-11-12"]))
 })
 
 // A module's comment line under src/ is read once, by the comments' check,
@@ -2324,4 +2361,18 @@ let writesAnchors = Test.Case(name = "writes a heading's anchor as GitHub does",
                   "a-b-2",
                   "e\u{301}t\u{e9}--٣-_x_"],
                  ["same-1"]))
+})
+
+// A heading is one to six "#" at the line's start and a space, its text
+// trimmed; seven, none, an indented one and one with no space are none.
+let readsHeadings = Test.Case(name = "reads a heading's level and text", run = fn() = {
+    let headings = ["# A", "###### Six  ", "## "];
+    let others = ["####### Seven", "#NoSpace", " # Indented", "##", "#\tTab", ""];
+    let read =
+        fn(line : String) =
+            Optional.map(headingOf(3, line),
+                         fn(heading) = #(heading.lineNumber, heading.level, heading.text));
+    Test.equal(List.map(headings <> others, read),
+               [Some(#(3, 1, "A")), Some(#(3, 6, "Six")), Some(#(3, 2, ""))]
+                   <> List.map(others, fn(_) = None))
 })

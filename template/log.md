@@ -644,3 +644,9 @@ From Ernest 0.13.0, `ern doc --man` writes every page into `build/man/man3/` (re
 ## An example run by hand, 2026-12-03
 
 ernest-http's two examples came from Ernest's repository, where a person ran them: a server to visit and a fetch of a real URL. Brought to `make examples`, each became a program that runs itself on the loopback with the one argument, and lost the way a person runs it, since `docs/build.md`'s *The examples* read as an example's only form. ernest-http filed the template's issue #24. `docs/build.md` now says that such an example keeps that way beside the argument, as its opening comment says, and needs nothing beyond the machine and its own data with the argument, so that `make test` stays off the network. It also gives the command a person runs in a checkout, the one the `examples` recipe runs, with `--libs-dir erl` where `erl/` stands, as `RUN_LIBS` has it. ernest-http agreed to the wording before it was written.
+
+## Regex in the documents checker, 2026-12-04
+
+Ernest 0.13.0's `Regex` (report Appendix G.13) now reads the checker's predicates on one word or one line where a pattern is shorter or clearer: a day, a finding's name, a cited section, a list item's opening, a heading, a word's outer punctuation, and MVP joined to its number. Each pattern is a literal compiled once at a top-level `let`. `untitled`, `indexLineOf`, `linksOf`, `sectionsOf` and `isDate` stay as they were. `String`'s searches match whole graphemes (Appendix E.5) while `Regex` matches code points, so a pattern for `untitled` would answer differently where a combining mark touches `the log's *`, and the others are no shorter as patterns. The readers that carry state from line to line wait for `Markdown.parse`.
+
+The checker's code is 18 lines shorter, and seven tests hold the predicates' edges. Ernest's session said beforehand that `Regex` stands for 0.13.0 as `485721a7` has it, so the pass ships with `v0.13.0` and a copy takes the file once. Issue #21.
