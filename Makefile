@@ -31,7 +31,7 @@
 #   make install  builds, then installs under PREFIX, /usr/local by default,
 #                 from a checkout or an unpacked archive alike: the launcher
 #                 in bin/, build/'s modules, package.conf, VERSION, lib/'s
-#                 packages and the program's own Erlang in lib/NAME/, of its
+#                 packages and the program's Erlang in lib/NAME/, of its
 #                 priv/ what ERL_PRIV names, and the documents in
 #                 share/doc/NAME/; a library's builds, then enters the
 #                 package into the installation of the ern that runs, by ern
@@ -46,8 +46,9 @@
 #                 Erlang application under erl/ built
 
 NAME        = name
-# The program's own Erlang applications, each a submodule under erl/ of its
-# own name, in build order.
+# The Erlang applications under erl/, each of its own name, in build order:
+# a submodule for each the program stands on, and the program's own Erlang,
+# tracked, as the application of the program's name.
 ERL_DEPS    =
 # What of erl/NAME/priv/ the archive and the installation carry, and nothing
 # else of it: files or directories under it, each at its own path there, or
@@ -75,9 +76,9 @@ PREFIX     ?= /usr/local
 
 # Ernest's own libraries stand on every job's load path, and so does each
 # package package.conf names, under lib/, for every job started here (report
-# §11.9). The program's own Erlang applications stand under erl/, each with
+# §11.9). The program's Erlang applications stand under erl/, each with
 # its ebin and the priv the host finds beside it, which ern test and ern run
-# take through --libs-dir erl where erl/ stands. Where the program's own
+# take through --libs-dir erl where erl/ stands. Where the program's
 # Erlang stands in ebin/ at the top instead, as an unpacked archive has it,
 # they take it through --load-path ebin, as the launcher does. ern build and
 # ern doc read no application.
@@ -284,7 +285,7 @@ carried = ! $(narrowed) || \
 	        { echo "ERL_PRIV names $(strip $(ERL_PRIV)), and erl/$(NAME) has no priv/"; exit 1; }; \
 	fi
 
-# The program's own Erlang copied into $(1) as a package holds it (report
+# The program's Erlang copied into $(1) as a package holds it (report
 # §11.9). Where erl/ stands and ERL_DEPS names an application, every
 # application's ebin goes into one ebin/, and into priv/ beside it each path
 # ERL_PRIV names of erl/NAME/priv/, at its own path, where the host finds it
@@ -310,7 +311,7 @@ erlang = if test -n "$(ERL_DEPS)" && test -d erl; then \
 # The archive unpacks to NAME-VERSION/, a package as report §11.9 has one, so
 # that ern unpack takes it: package.conf and VERSION, the launcher where
 # there is one, the sources of SOURCES and the compiled modules, the program's
-# own Erlang at its top, the packages under lib/, the documents of DOCS, and
+# Erlang at its top, the packages under lib/, the documents of DOCS, and
 # the Makefile, so that make, make run and make install run in it; every
 # member a directory or a regular file. One shape for an application and a
 # library, so that any archive can be a dependency. Its checksum stands
@@ -427,7 +428,7 @@ prefixed = test -z "$(PREFIX_GIVEN)" || \
 # first, and then another application's priv/ and ERL_PRIV as make release
 # does. From a checkout it gives ern install a tree staged in
 # stage/NAME-VERSION/ as make release stages one: package.conf, VERSION, the
-# sources of SOURCES and the program's own Erlang, emptied first and removed
+# sources of SOURCES and the program's Erlang, emptied first and removed
 # however the step ends, with stage/ where nothing else stands in it. From an
 # unpacked archive it gives the archive's own directory, which holds those at
 # its top.
