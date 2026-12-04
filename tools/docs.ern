@@ -51,16 +51,16 @@
 // passed over; the plan, the findings, the log, the template's own
 // template/log.md, which a copy removes, and the proposals are left out. Of
 // CHANGES.md, the lines above its first release section, a heading
-// `## version, date`, are held, and the first section's only while its
-// version is not the tracked VERSION's, trimmed; every other section is left
-// out. Where git does not track VERSION, the first section is held. Every
-// prose paragraph past 150 words, which no reader takes in whole, is listed
-// on standard error for its writer to split at its turn, and the program
-// ends with status 1; the log and the proposals are left out. A paragraph
-// ends at a blank line, at a fence, at a list item, and where a list item's
-// lines stop being indented past the item; one that begins with a heading, a
-// table row or a tag, indented or not, is no prose. Fenced code is read as
-// neither.
+// `## version, date`, or `## version, unreleased` before the release dates
+// it, are held, and the first section's only while its version is not the
+// tracked VERSION's, trimmed; every other section is left out. Where git
+// does not track VERSION, the first section is held. Every prose paragraph
+// past 150 words, which no reader takes in whole, is listed on standard
+// error for its writer to split at its turn, and the program ends with
+// status 1; the log and the proposals are left out. A paragraph ends at a
+// blank line, at a fence, at a list item, and where a list item's lines stop
+// being indented past the item; one that begins with a heading, a table row
+// or a tag, indented or not, is no prose. Fenced code is read as neither.
 //
 // A command in a fenced block, an Ernest block aside, gives its description
 // after `#`, so that the block pastes as shell: a line that begins with make,
@@ -416,7 +416,8 @@ fn currentLineCount(lines : List(String), version : Optional(String)) : Int = {
     }
 }
 
-// The version a release section's heading, "## version, date", names.
+// The version a release section's heading, "## version, date" or
+// "## version, unreleased", names.
 fn headingVersion(heading : String) : String = {
     let title = Optional.withDefault(String.stripPrefix(heading, "## "), heading);
     match String.splitOnce(title, ",") {
@@ -1759,10 +1760,10 @@ let holdsTheCopyTops = Test.Case(name = "holds a path under a copy's top", run =
 })
 
 // Of CHANGES.md, the lines above the first release section are held, and
-// the first section's while its version is not VERSION's, or where git does
-// not track VERSION; once it is, the first section is passed over, and an
-// older section always is. Another document is held whole, and a CHANGES.md
-// with no release section is held whole.
+// the first section's while its version is not VERSION's, dated or
+// unreleased, or where git does not track VERSION; once it is, the first
+// section is passed over, and an older section always is. Another document
+// is held whole, and a CHANGES.md with no release section is held whole.
 let holdsTheNoteWritten =
     Test.Case(name = "holds the paths of the note being written", run = fn() = {
         let held = heldOf(["README.md", "src/a.ern"]);
@@ -1773,14 +1774,17 @@ let holdsTheNoteWritten =
                 <> "- `src/new.ern`\n\n"
                 <> "## 0.1.0, 2026-11-02\n\n"
                 <> "- `src/old.ern`\n";
+        let unreleased = String.replace(text, "## 0.2.0, 2026-11-07", "## 0.2.0, unreleased");
         let preamble = "CHANGES.md:3: `test/gone.ern` names nothing";
         let written = "CHANGES.md:7: `src/new.ern` names nothing";
         Test.equal(#(missingInChanges(text, Some("0.1.0"), held),
+                     missingInChanges(unreleased, Some("0.1.0"), held),
                      missingInChanges(text, None, held),
                      missingInChanges(text, Some("0.2.0"), held),
                      missingInChanges("# Changes\n\n`src/b.ern`\n", Some("0.2.0"), held),
                      missingIn("f.md", text, held)),
                    #([preamble, written],
+                     [preamble, written],
                      [preamble, written],
                      [preamble],
                      ["CHANGES.md:3: `src/b.ern` names nothing"],
@@ -1790,10 +1794,12 @@ let holdsTheNoteWritten =
     })
 
 // A release section's heading names its version before its comma, trimmed,
-// and a heading with no comma names its text.
+// an unreleased one as a dated one, and a heading with no comma names its
+// text.
 let readsAHeadingsVersion = Test.Case(name = "reads a release heading's version", run = fn() = {
-    Test.equal(List.map(["## 0.2.0, 2026-11-07", "## 0.3.0 ,x", "## 0.4.0"], headingVersion),
-               ["0.2.0", "0.3.0", "0.4.0"])
+    Test.equal(List.map(["## 0.2.0, 2026-11-07", "## 0.3.0 ,x", "## 0.4.0", "## 0.5.0, unreleased"],
+                        headingVersion),
+               ["0.2.0", "0.3.0", "0.4.0", "0.5.0"])
 })
 
 // The plan, the findings, the logs and the proposals have no path checked,
