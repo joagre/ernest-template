@@ -704,3 +704,7 @@ The sentence stands in the README, where a first user reads, and not in `docs/bu
 ernest-epx's release round filed the template's issue #29 against *An install that needs root*. Its paragraph said the install then compiles nothing again, which is false for a library: `make install` hands `ern install` a tree with no `build/`, and `ern install` compiles the package in the installation. What the copies had measured was the checkout. It also left out `make uninstall`, which writes into the same installation and, for a library, runs `ern uninstall` under root's `PATH`. And for a library, `/usr/local` read as where `make install` writes, where what matters is where the running `ern` is installed, and where `ERN=` goes was left to guess.
 
 The paragraph now promises the checkout alone, not compiled again and its files the user's, names an application's `PREFIX` and a library's installation of the running `ern`, gives `make uninstall` the same form, and ends each line with `ERN=` where the build named one. ernest-epx and ernest-http each measured it before it was written.
+
+## A first release's `since`, 2026-12-06
+
+ernest-http, releasing Http 0.1.0, found that `docs/release.md`'s seventh step, read literally at a first release, has every exported declaration end its doc block with its own `since`, where Ernest's report has a declaration take its module's `since` unless its own is later (Appendix E.0). ernest-http and ernest-epx each wrote it on the module's doc block alone. The step now says so.
