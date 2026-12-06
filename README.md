@@ -10,6 +10,8 @@ What the program is, in a sentence a stranger can read, and what it does. Then o
 
 It needs [Ernest](https://ernest-lang.org) on your `PATH`, of the release `package.conf` names or a later one, and, in a checkout, git; `make release` needs `sha256sum` too. Before Ernest's 1.0 a later release may refuse the program, and the program is then brought to that release. Where an earlier release is found, `ern build` names both; an `ern` before 0.11.0 stops `make` sooner, at `ern unpack`, with `ern: no job unpack`. `ERN=path/to/ern make` names another `ern`: its directory stands first on `PATH` for everything the build starts, so whatever names `ern` by its name, a test or an example's shell, runs that one too. A file not called `ern` is not reached this way.
 
+Where `make install` writes where only root may, `/usr/local` among them, `make` runs first as yourself and `sudo env PATH="$PATH" make install` after it, with the `ERN=` you built with where you named one, since root's `PATH` may hold another `ern` or `erl`, or none: the install then compiles nothing again, and the checkout's files stay yours.
+
 ```
 make            # builds: lib/ filled, each package and then the program compiled
 make test       # in a checkout: the layout, every module's tests, test/ and the examples where they exist,

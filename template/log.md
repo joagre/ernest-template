@@ -690,3 +690,11 @@ A library's `make release` now writes its pages into the stage with the two `ern
 ## The application of the program's name in the comment, 2026-12-06
 
 ernest-epx's release review filed the template's issue #28: the Makefile's comment over `ERL_DEPS` called the application of the program's name the program's own Erlang, tracked, while the README's fourth step lets it be a submodule or the program's own, and epx's `erl/epx` is a submodule. The comment now says so, in the issue's words, as *A program's own Erlang under `erl/`* meant it.
+
+## An install that needs root, 2026-12-06
+
+ernest-epx's release review filed the template's issue #27. Ernest's README installs Ernest with `sudo make install` into `/usr/local`, where a library's `ern install` is then refused, and `sudo make install`, the remedy at hand, runs the whole build as root in the user's checkout, leaving `build/`, the Erlang applications' builds and `lib/.unpack` root's. An application installing under the default `PREFIX` meets the same. The README's *Building* now says it, in a paragraph after the one that names `ERN=`: `make` first as yourself, then `sudo env PATH="$PATH" make install`, with the `ERN=` the build named, since root's `PATH` may hold another `ern` or `erl`, or none.
+
+ernest-epx and ernest-http each measured that a `make` as the user leaves the install nothing to compile and no file to create in the checkout. ernest-epx found that naming the `ern` alone is not enough where Erlang stands on the user's `PATH` alone, as kerl puts it, since `ern` refuses to start without `erl`.
+
+The sentence stands in the README, where a first user reads, and not in `docs/build.md` alone, which says how the build is arranged. An install that refuses to run as root, or one that does not build, was weighed and not taken: a mechanism, where a sentence answers.
