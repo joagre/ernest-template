@@ -698,3 +698,9 @@ ernest-epx's release review filed the template's issue #27. Ernest's README inst
 ernest-epx and ernest-http each measured that a `make` as the user leaves the install nothing to compile and no file to create in the checkout. ernest-epx found that naming the `ern` alone is not enough where Erlang stands on the user's `PATH` alone, as kerl puts it, since `ern` refuses to start without `erl`.
 
 The sentence stands in the README, where a first user reads, and not in `docs/build.md` alone, which says how the build is arranged. An install that refuses to run as root, or one that does not build, was weighed and not taken: a mechanism, where a sentence answers.
+
+## An install that needs root, corrected, 2026-12-06
+
+ernest-epx's release round filed the template's issue #29 against *An install that needs root*. Its paragraph said the install then compiles nothing again, which is false for a library: `make install` hands `ern install` a tree with no `build/`, and `ern install` compiles the package in the installation. What the copies had measured was the checkout. It also left out `make uninstall`, which writes into the same installation and, for a library, runs `ern uninstall` under root's `PATH`. And for a library, `/usr/local` read as where `make install` writes, where what matters is where the running `ern` is installed, and where `ERN=` goes was left to guess.
+
+The paragraph now promises the checkout alone, not compiled again and its files the user's, names an application's `PREFIX` and a library's installation of the running `ern`, gives `make uninstall` the same form, and ends each line with `ERN=` where the build named one. ernest-epx and ernest-http each measured it before it was written.
