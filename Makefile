@@ -291,27 +291,33 @@ carried = ! $(narrowed) || \
 	fi
 
 # The program's Erlang copied into $(1) as a package holds it (report
-# §11.9). Where erl/ stands and ERL_DEPS names an application, every
-# application's ebin goes into one ebin/, and into priv/ beside it each path
-# ERL_PRIV names of erl/NAME/priv/, at its own path, where the host finds it
-# by the directory's name; privs and carried have refused the rest. Each path
-# is copied into its directory under priv/, a directory merged with what
-# stands there and a file replaced, so that a path beside . or under another
-# one named is copied again over itself. Elsewhere, an unpacked archive or a
-# checkout with ERL_DEPS empty, its ebin/ and priv/ as they stand.
-erlang = if test -n "$(ERL_DEPS)" && test -d erl; then \
-	    for app in $(ERL_DEPS); do \
-	        mkdir -p $(1)/ebin && cp -RL erl/$$app/ebin/. $(1)/ebin/ || exit 1; \
-	    done; \
+# §11.9). Into one ebin/ go the .beam files and the .app file at the top of
+# each ebin, links copied through, and nothing else of it, no name that
+# begins with a dot among them. Where erl/ stands and ERL_DEPS names an
+# application, the ebin is every application's, and into priv/ beside it
+# goes each path ERL_PRIV names of erl/NAME/priv/, at its own path, where
+# the host finds it by the directory's name; privs and carried have refused
+# the rest. Each path is copied into its directory under priv/, a directory
+# merged with what stands there and a file replaced, so that a path beside .
+# or under another one named is copied again over itself. Elsewhere, an
+# unpacked archive or a checkout with ERL_DEPS empty, the ebin is its ebin/,
+# and its priv/ is copied as it stands.
+erlang = { if test -n "$(ERL_DEPS)" && test -d erl; then \
+	    ebins="$(patsubst %,erl/%/ebin,$(ERL_DEPS))"; \
 	    for path in $(PRIV_PATHS); do \
 	        dir=$(1)/priv/$$(dirname "$$path") && mkdir -p "$$dir" && \
 	            cp -fRL "erl/$(NAME)/priv/$$path" "$$dir/" || exit 1; \
 	    done; \
 	else \
-	    for part in ebin priv; do \
-	        test ! -d $$part || cp -RL $$part $(1)/$$part || exit 1; \
+	    ebins=; test ! -d ebin || ebins=ebin; \
+	    test ! -d priv || cp -RL priv $(1)/priv || exit 1; \
+	fi; \
+	for dir in $$ebins; do \
+	    mkdir -p $(1)/ebin && cp -L $$dir/*.beam $(1)/ebin/ || exit 1; \
+	    for file in $$dir/*.app; do \
+	        test ! -f "$$file" || cp -L "$$file" $(1)/ebin/ || exit 1; \
 	    done; \
-	fi
+	done; }
 
 # The archive unpacks to NAME-VERSION/, a package as report §11.9 has one, so
 # that ern unpack takes it: package.conf and VERSION, the launcher where
