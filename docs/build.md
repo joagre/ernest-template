@@ -40,7 +40,7 @@ It then stages the archive's tree in `stage/<name>-<version>/`, outside every bu
 
 Every module stands at `src/<name>.ern` or under `src/<name>/`, so that the archive can be a dependency: under a dependent's `lib/` the package is named, and the dependent's `ern build` refuses a module of it at any other namespace (§11.9). The program's own build holds no such rule, so `test` builds a dependent to hold it.
 
-A package under `lib/` travels as §11.9 has one: its `package.conf`, `VERSION`, `src/`, `ebin/` and `priv/`, and the compiled modules of its `build/`, and nothing else of it.
+A package under `lib/` travels as §11.9 has one: its `package.conf`, `VERSION`, `src/`, `ebin/` and `priv/`, and the compiled modules of its `build/`, and nothing else of it. The copy passes over each name that begins with a dot, at any depth, as `ern install`'s does (§11.9).
 
 The program's Erlang stands at the archive's top, as a package's does: every application's `.beam` files and `.app` file in one `ebin/`, and nothing else of its `ebin/`, and beside it, of the `priv/` of the application of the program's name, what `ERL_PRIV` names and nothing else, each at its path there, where the host finds it by the name of the directory that holds it. `ERL_PRIV`, among the variables an application edits, names files or directories under that `priv/`, and `.` names the whole. It is read in a checkout and wherever `erl/` stands, and an unpacked archive's `priv/` is carried as it stands. `release` and `install` refuse another application's `priv/`, which no one would find there; such an application is a package of its own.
 

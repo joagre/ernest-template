@@ -716,3 +716,11 @@ ernest-httpd's release review filed the template's issue #30: in a copy whose `e
 ## An `ebin/` carried by its modules, 2026-12-07
 
 ernest-matrix's release review filed the template's issue #31: its archive carried `ebin/.gitignore`, a file of its dependency's version control, since the Makefile copied each application's whole `ebin/`. ernest-epx's archives 0.3.0 and 0.4.0 carry one too. `docs/build.md` said the archive carries every application's `.beam` files, and was short too, since the host loads an application by its `.app` file, which ernest-epx and ernest-matrix carry. The archive and the installation now take an `ebin/`'s `.beam` files and its `.app` file and nothing else of it, an unpacked archive's among them. Leaving out names that begin with a dot was weighed and not taken: what a package's `ebin/` holds is a closed list, and a backup or any other leftover stays out with it.
+
+## A package copied as `ern install` copies one, 2026-12-07
+
+Building *An `ebin/` carried by its modules* found that the Makefile's `packages` step copies each package under `lib/` with its `src/`, `ebin/` and `priv/` whole, so a program standing on an archive cut by `v0.13.5` or before, ernest-epx's 0.4.0 among them, carries that archive's `ebin/.gitignore` into its own archive and installation. The step's comment said no name that begins with a dot is copied, which held at the package's top alone.
+
+Ernest's report has `ern install` copy a package so, passing over each name that begins with a dot (§11.9), and every job of Ernest's that walks a directory does the same, so the step now does as `ern install` does, at any depth (principle 1). A package's `ebin/` held to its `.beam` files and `.app` file, as the program's own Erlang is, was weighed and not taken: a package is copied, not assembled, and Ernest already says how a copy is made.
+
+The copy is now made by `cp`, a file at a time over `find`'s list, for the compiled modules too, so that what `sudo make install` writes is root's and a file that does not copy fails the step. The compiled modules' `tar` pipe kept the source's owner under root and lost a failure of its reading side, which a `tar` in place of `cp -RL` would have brought to the packages.

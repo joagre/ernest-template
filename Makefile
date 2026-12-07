@@ -225,28 +225,42 @@ doc: all
 format:
 	$(strip $(ERN) format src tools $(wildcard test) $(if $(EXAMPLES),examples))
 
+# What find selects under the directory $(1) copied into the directory $(2)
+# at its path under $(1): a directory made, and a file copied by cp -L, its
+# link copied through, into its directory, made where it is not. The copy
+# belongs to whoever runs make, as cp makes it. A path that does not copy
+# fails find, and with it the step.
+copy = -exec sh -c 'from=$$1 to=$$2; shift 2; for path; do \
+	    rel=./$${path\#"$$from"/}; \
+	    if test -d "$$path"; then mkdir -p "$$to/$$rel"; \
+	    else mkdir -p "$$to/$${rel%/*}" && cp -L "$$path" "$$to/$$rel"; fi || exit 1; \
+	done' sh $(1) $(2) {} +
+
 # The compiled modules of the package $(1), each .erc of its build/, where
 # the pages and what the examples wrote stand too, copied into $(2)/build at
-# their paths, links copied through. Every copy of the compiled modules is
-# made so, the program's and each package's, into the archive and into the
-# installation.
+# their paths, links copied through. A name that begins with a dot is passed
+# over at any depth, with all under it, as ern build passes it over. Every
+# copy of the compiled modules is made so, the program's and each package's,
+# into the archive and into the installation.
 ercs = if test -d $(1)/build; then \
 	    mkdir -p $(2)/build && \
-	    (cd $(1)/build && find . -name '*.erc' | tar chf - -T -) | tar xf - -C $(2)/build || \
-	        exit 1; \
+	    find $(1)/build -name '.?*' -prune -o -name '*.erc' $(call copy,$(1),$(2)) || exit 1; \
 	fi
 
 # The packages under lib/ copied into $(1)/lib, each as report §11.9 has a
 # package: its package.conf, VERSION, src/, ebin/ and priv/, each where it
-# stands, and the compiled modules of its build/, links copied through.
-# Nothing else of it is copied: no name that begins with a dot, .git/ among
-# them, no archive and no lib/ of its own.
+# stands, and the compiled modules of its build/, links copied through and
+# empty directories kept. A name that begins with a dot is passed over at
+# any depth, with all under it, as ern install passes it over. Nothing else
+# of the package is copied: no archive and no lib/ of its own.
 packages = for dir in lib/*/; do \
 	    test -d "$$dir" || continue; \
 	    dir=$${dir%/}; \
 	    mkdir -p $(1)/$$dir || exit 1; \
 	    for part in package.conf VERSION src ebin priv; do \
-	        test ! -e $$dir/$$part || cp -RL $$dir/$$part $(1)/$$dir/ || exit 1; \
+	        test ! -e $$dir/$$part || \
+	            find -L $$dir/$$part -name '.?*' -prune -o $(call copy,$$dir,$(1)/$$dir) || \
+	            exit 1; \
 	    done; \
 	    $(call ercs,$$dir,$(1)/$$dir); \
 	done
