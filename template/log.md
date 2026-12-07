@@ -728,3 +728,7 @@ The copy is now made by `cp`, a file at a time over `find`'s list, for the compi
 ## A `priv/` copied as a package's, 2026-12-07
 
 `ERL_PRIV = .` carried the whole `priv/` of the application of the program's name, its names that begin with a dot among them, and ernest-epx's and ernest-matrix's each hold a `priv/.gitignore`; an unpacked archive's `priv/` was carried whole too, as ernest-epx's 0.2.0 holds two. Each copy now passes over those names at any depth, as *A package copied as `ern install` copies one* has a package's, so that a library's installed `priv/` is its archive's. A path `ERL_PRIV` names that holds such a name is refused before anything is written, since passing over a path the user named would accept it silently, and `ern install` would leave it out of the installation.
+
+## The documents installed as whoever runs make, 2026-12-07
+
+ernest-httpd filed the template's issue #32: an application's `install` copied the documents by `tar cf - | tar xf -`, so under `sudo` the files under `share/doc/<name>/` kept the source tree's owner, the defect *A package copied as `ern install` copies one* fixed for the compiled modules, and a document that could not be read was lost with the step passing. The documents now go by the same `copy`, and `docs/build.md` says that each file `install` writes belongs to whoever runs it. The copy takes `DOCS` as listed and passes over no name: a document may begin with a dot, as ernest-httpd's `examples/site/acme/.well-known/` does, which its example serves. ernest-httpd checked the fix before it was built.
