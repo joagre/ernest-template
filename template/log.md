@@ -708,3 +708,7 @@ The paragraph now promises the checkout alone, not compiled again and its files 
 ## A first release's `since`, 2026-12-06
 
 ernest-http, releasing Http 0.1.0, found that `docs/release.md`'s seventh step, read literally at a first release, has every exported declaration end its doc block with its own `since`, where Ernest's report has a declaration take its module's `since` unless its own is later (Appendix E.0). ernest-http and ernest-epx each wrote it on the module's doc block alone. The step now says so.
+
+## `make examples` with no program, 2026-12-07
+
+ernest-httpd's release review filed the template's issue #30: in a copy whose `examples/` holds data alone, ernest-httpd's site, `make examples` said there was nothing to build and failed, while the Makefile's head and the README list the target in every copy, and `docs/build.md` was silent. `examples` builds and runs each program of `examples/`, and of none each is done, so it now says so and succeeds, as `test` already passed it over (principle 1). `run` refuses a library because it is asked for one program that is not there, which differs. Saying the refusal in the head was weighed and not taken: the target would still fail where nothing is wrong.

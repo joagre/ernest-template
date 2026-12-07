@@ -194,8 +194,11 @@ test: all
 # Each program of examples/ built with the program on its load path, then run
 # with one argument, build/examples/NAME followed by EXAMPLE_SUFFIX, which it
 # writes; a program that ends with a status other than 0 fails the target.
+# Where examples/ holds no program, it says so and succeeds.
 examples: all
-	@test -n "$(EXAMPLES)" || { echo "no program under examples/: nothing to build"; exit 1; }
+ifeq ($(EXAMPLES),)
+	@echo "no program under examples/: nothing to build"
+else
 	$(ERN) build --source-root examples --build-root examples/build --load-path build examples
 	@mkdir -p build/examples
 	@for program in examples/build/*.erc; do \
@@ -204,6 +207,7 @@ examples: all
 	        build/examples/$$name$(EXAMPLE_SUFFIX) || exit 1; \
 	    echo "examples/$$name.ern wrote build/examples/$$name$(EXAMPLE_SUFFIX)"; \
 	done
+endif
 
 run: all $(RUN_NEEDS)
 	@test -x bin/$(NAME) || { echo "$(NAME) is a library: nothing to run"; exit 1; }
