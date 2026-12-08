@@ -736,3 +736,7 @@ ernest-httpd filed the template's issue #32: an application's `install` copied t
 ## A new file made known with `git add -N`, 2026-12-08
 
 Ernest's `CLAUDE.md` gained a sentence beside its rule that a commit follows a passing check, since twice a check passed over a new file because it was untracked when the check ran: Ernest's style test lists files with `git ls-files`, so a new fixture was never read. The template's `CLAUDE.md` had the rule already, as a new file staged first for the documents' test, and takes Ernest's sentence whole in its place, as *The repositories keep the same rules* has it: `git add -N` records the file without staging its contents, so a commit still leaves the index as the user left it, and every check that lists files through git, `make release`'s among them, reads it.
+
+## An archive's dot names carried to Ernest, 2026-12-08
+
+Building the template's issue #31 found that `ern unpack` writes an archive's members whose names begin with a dot, where Ernest's report has `ern install` from a directory pass them over (§11.9), so one package installs from its directory and from its archive differently, and the report does not say so. Ernest's session, asked first on the user's word, found the difference weighed in Ernest's log and never stated as a rule, and read it as worth an issue. It is carried as joagre/ernest#71 by the Feedback form, asking that §11.9 state the difference, or that `ern unpack` pass such a member over; which way is the user's to decide when Ernest reads it.
