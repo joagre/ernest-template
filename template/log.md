@@ -740,3 +740,7 @@ Ernest's `CLAUDE.md` gained a sentence beside its rule that a commit follows a p
 ## An archive's dot names carried to Ernest, 2026-12-08
 
 Building the template's issue #31 found that `ern unpack` writes an archive's members whose names begin with a dot, where Ernest's report has `ern install` from a directory pass them over (§11.9), so one package installs from its directory and from its archive differently, and the report does not say so. Ernest's session, asked first on the user's word, found the difference weighed in Ernest's log and never stated as a rule, and read it as worth an issue. It is carried as joagre/ernest#71 by the Feedback form, asking that §11.9 state the difference, or that `ern unpack` pass such a member over; which way is the user's to decide when Ernest reads it.
+
+## A patch's readers, 2026-12-09
+
+Ernest's release review gained a rule (Ernest's 73ba400a, its log's *A Patch's Readers*): for a patch, a reader runs only where the patch changed what it reads. A reader that reads fixed material whole re-reads at a patch what the last release's read, since a patch's fixes each had their own checks. `docs/release.md`'s K, the cold reader, is such a reader: it reads the README and what a user reads of what it links whole at every release, where C already reads the diff since the last release. The template takes the sentence in Ernest's words, as *The repositories keep the same rules* has it, without its clause on the newcomer, whom a copy's review does not have. The fresh clone and the round stand as they were.
