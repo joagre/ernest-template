@@ -744,3 +744,9 @@ Building the template's issue #31 found that `ern unpack` writes an archive's me
 ## A patch's readers, 2026-12-09
 
 Ernest's release review gained a rule (Ernest's 73ba400a, its log's *A Patch's Readers*): for a patch, a reader runs only where the patch changed what it reads. A reader that reads fixed material whole re-reads at a patch what the last release's read, since a patch's fixes each had their own checks. `docs/release.md`'s K, the cold reader, is such a reader: it reads the README and what a user reads of what it links whole at every release, where C already reads the diff since the last release. The template takes the sentence in Ernest's words, as *The repositories keep the same rules* has it, without its clause on the newcomer, whom a copy's review does not have. The fresh clone and the round stand as they were.
+
+## Known issues that leave by their kind, 2026-12-09
+
+Ernest's known issues grew from 63 lines to 117 in eleven days, since a line left only when a fix happened to meet it, and Ernest decided with the user how a line leaves (Ernest's 6d7c9b76, ad5961f2 and ff309db2; its log's *Two Known Issues Taken Up* and *What Becomes of a Known Issue*). The template's `docs/known_issues.md` said only that a line becomes an item when the user takes it up, so its copies' files would grow the same way.
+
+The template takes it whole, as *The repositories keep the same rules* has it. The file opens for a stranger and gives its rules: lines under headings by what meets them, and a line leaving by its kind. A build's brief carries its family's lines (`docs/agents.md`), and a release reads every line against the code (`docs/release.md`'s third step), by the session, since before a program is first recommended only K reads, and K reads no working document. What is left out is Ernest's own list of families, a copy's being its own, and its report, whose place the design takes.
