@@ -750,3 +750,7 @@ Ernest's release review gained a rule (Ernest's 73ba400a, its log's *A Patch's R
 Ernest's known issues grew from 63 lines to 117 in eleven days, since a line left only when a fix happened to meet it, and Ernest decided with the user how a line leaves (Ernest's 6d7c9b76, ad5961f2 and ff309db2; its log's *Two Known Issues Taken Up* and *What Becomes of a Known Issue*). The template's `docs/known_issues.md` said only that a line becomes an item when the user takes it up, so its copies' files would grow the same way.
 
 The template takes it whole, as *The repositories keep the same rules* has it. The file opens for a stranger and gives its rules: lines under headings by what meets them, and a line leaving by its kind. A build's brief carries its family's lines (`docs/agents.md`), and a release reads every line against the code (`docs/release.md`'s third step), by the session, since before a program is first recommended only K reads, and K reads no working document. What is left out is Ernest's own list of families, a copy's being its own, and its report, whose place the design takes.
+
+## A release's steps named by their titles, 2026-12-09
+
+ernest-epx, taking v0.13.10, found that `docs/known_issues.md` named `docs/release.md`'s third step, which is another in a copy that adds a step before the readers, as ernest-epx does: a copy takes `docs/release.md` whole but for the steps it added. The file now names the step by its title, *The readers*, and `docs/release.md`'s note names *The release* where it said step 7, for the same reason.
