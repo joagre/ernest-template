@@ -758,3 +758,7 @@ ernest-epx, taking v0.13.10, found that `docs/known_issues.md` named `docs/relea
 ## The known issues in the documents' list, 2026-12-09
 
 ernest-httpd, taking v0.13.11, found that `docs/README.md` still said a known issue stands until the user takes one up, where *Known issues that leave by their kind* has most lines leave by their kind without that. It now says a line stands under its family's heading until it leaves by its kind, as the file says. `CLAUDE.md`'s sentence that a line becomes an item when the user takes it up stays: a line becomes an item of its own only so, and the kinds are how it leaves otherwise, and Ernest's `CLAUDE.md` changed no sentence for them.
+
+## A release closes the issues it answers, 2026-12-09
+
+Ernest's release review gained a step (Ernest's 01b4a7c8): once the tag is pushed, each open issue the release answers is closed with a comment naming the release and the section where its answer is read, since no step had said so and Ernest's 0.13.0 closed its issues by hand. A copy's release, `docs/release.md`, ended at the tag and the archive, and closed nothing of the copy's tracker, while the template's own tag steps close what a tag answers. Its *The release* takes Ernest's sentence after the push, with the design's section in place of Ernest's clean room, since a copy's note names the design's section where each change is read.
