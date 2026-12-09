@@ -754,3 +754,7 @@ The template takes it whole, as *The repositories keep the same rules* has it. T
 ## A release's steps named by their titles, 2026-12-09
 
 ernest-epx, taking v0.13.10, found that `docs/known_issues.md` named `docs/release.md`'s third step, which is another in a copy that adds a step before the readers, as ernest-epx does: a copy takes `docs/release.md` whole but for the steps it added. The file now names the step by its title, *The readers*, and `docs/release.md`'s note names *The release* where it said step 7, for the same reason.
+
+## The known issues in the documents' list, 2026-12-09
+
+ernest-httpd, taking v0.13.11, found that `docs/README.md` still said a known issue stands until the user takes one up, where *Known issues that leave by their kind* has most lines leave by their kind without that. It now says a line stands under its family's heading until it leaves by its kind, as the file says. `CLAUDE.md`'s sentence that a line becomes an item when the user takes it up stays: a line becomes an item of its own only so, and the kinds are how it leaves otherwise, and Ernest's `CLAUDE.md` changed no sentence for them.
