@@ -766,3 +766,7 @@ Ernest's release review gained a step (Ernest's 01b4a7c8): once the tag is pushe
 ## A commit's first line, 2026-12-09
 
 The template's issue #33, from Ernest's session: Ernest's `CLAUDE.md` now opens a commit's message with a line of at most 70 characters that says what changed, its body after a blank line saying it in full and pointing to the log for why (Ernest's 76493651, its log's *A Commit's First Line*). Of Ernest's last 200 commits, 196 had a first line over 200 characters and none a body, so `git log --oneline` and GitHub's list of commits showed a wall; the template's commits were written the same way. The template takes the sentence whole, as *The repositories keep the same rules* has it, and no commit already made is rewritten.
+
+## A README's title, 2026-12-09
+
+The README's first step of *Beginning from the template* had `NAME` replaced by the program's lowercase name everywhere, and no copy followed it in its README's title: ernest-epx, ernest-http and ernest-matrix are titled by the namespace a caller writes, `# Epx`, `# Http` and `# Matrix`, and ernest-httpd by its command, `# ernest_httpd`. Ernest's session brought the rule they agreed, at the user's word: the README's `NAME`, its title and its license's line, is the name a user writes, a library's namespace and a program's command, and its first sentence writes it so. `CLAUDE.md`, the Makefile, the launcher, the entry module and the README's `<name>` keep the lowercase name.
